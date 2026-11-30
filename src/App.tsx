@@ -3,7 +3,7 @@ import { AnimatePresence, LazyMotion, MotionConfig, m } from 'motion/react';
 import QRCode from 'qrcode';
 import { AGE_OK, REACTIONS, type CardView, type VibeId, type View, type Vote } from '../shared/protocol';
 import { VIBES, VIBE_IDS, cardColors, chipColor, hueDistance, blendHue, themeTokens, type Mode } from '../shared/theme';
-import { keys, loadPasses, loadProgress, net, shop, store, useCountdown, useNet, useWakeLock } from './net';
+import { keys, loadPasses, loadProgress, net, shop, store, useCountdown, useNet, useWakeLock, type StoreInfo } from './net';
 import { DECK_IDS, PASS_INFO, PASS_CARD_TOTAL } from '../shared/pass-info';
 import { canVibrate, cue, prefs, startHeartbeat, startMusic, stopHeartbeat, stopMusic, unlockAudio, type HapticLevel } from './feel';
 import { Intro, Tip, introSeen, resetTips } from './guide';
@@ -1017,9 +1017,10 @@ function ShopSettings() {
 
 /** The Couple Pass offer on the map screen. Never shown during a night, never with pressure. */
 function PassPanel({ view }: { view: View }) {
-  const [info, setInfo] = useState<{ enabled: boolean; price?: string | null } | null>(null);
+  const [info, setInfo] = useState<StoreInfo | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [key, setKey] = useState('');
   useEffect(() => { shop.get().then(setInfo); }, []);
   if (view.pass) return <div className="panel pass on"><p className="eyebrow">Couple Pass</p><p>On for both of you: {DECK_IDS.map(d => PASS_INFO[d].name).join(', ')}. The extra cards mix into the levels you play.</p></div>;
   if (!info?.enabled) return null;
@@ -1030,9 +1031,18 @@ function PassPanel({ view }: { view: View }) {
       <ul className="decklist">{DECK_IDS.map(d => <li key={d}><b>{PASS_INFO[d].name}.</b> {PASS_INFO[d].blurb}</li>)}</ul>
       <p className="tiny muted">One payment covers both of you, for good. No subscription. Levels still open only when you both choose them.</p>
       {err && <p role="alert" className="alert"><span aria-hidden="true">⚠</span> {err}</p>}
-      <button className="btn" disabled={busy} onClick={async () => { setErr(''); setBusy(true); try { await shop.checkout(); } catch (e) { setErr((e as Error).message); setBusy(false); } }}>
+      {info.provider === 'gumroad' && info.url ? <>
+        <a className="btn" href={info.url} target="_blank" rel="noopener noreferrer" onClick={() => shop.countCheckout()}>
+          {`Get the Couple Pass${info.price ? ` · ${info.price}` : ''}`}
+        </a>
+        <p className="tiny muted">Checkout opens on Gumroad. Then paste the key from your receipt here.</p>
+        <div className="row">
+          <input type="text" aria-label="License key from your receipt" placeholder="License key" value={key} onChange={e => setKey(e.target.value)} autoComplete="off" spellCheck={false} />
+          <button className="ctrl" disabled={busy || key.trim().length < 16} onClick={async () => { setErr(''); setBusy(true); try { await shop.redeem(key); setKey(''); } catch (e) { setErr((e as Error).message); } setBusy(false); }}>{busy ? 'Checking…' : 'Unlock'}</button>
+        </div>
+      </> : <button className="btn" disabled={busy} onClick={async () => { setErr(''); setBusy(true); try { await shop.checkout(); } catch (e) { setErr((e as Error).message); setBusy(false); } }}>
         {busy ? 'Opening checkout…' : `Get the Couple Pass${info.price ? ` · ${info.price}` : ''}`}
-      </button>
+      </button>}
     </div>
   );
 }

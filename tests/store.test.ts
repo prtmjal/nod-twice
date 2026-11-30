@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { claim, createCheckout, hasPass, priceFor, signLicense, storeConfig, verifyLicense } from '../server/store';
+import { claim, createCheckout, hasPass, priceFor, priceLabel, redeem, RedeemError, signLicense, storeConfig, verifyLicense } from '../server/store';
 import { Room } from '../server/game';
 import { PASS_DECK } from '../shared/decks';
 import { emptyProgress } from '../shared/protocol';
@@ -48,6 +48,58 @@ describe('Stripe calls', () => {
     const code = await claim(storeConfig(env)!, 'cs_test_abcdefgh');
     expect(verifyLicense(SECRET, code)?.sid).toBe('cs_test_abcdefgh');
     expect(await claim(storeConfig(env)!, '../../etc')).toBe(null);
+  });
+});
+
+describe('Gumroad license keys', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const genv = { LICENSE_SECRET: SECRET, GUMROAD_PRODUCT_ID: 'prod_1', GUMROAD_URL: 'https://seller.gumroad.com/l/pass', GUMROAD_PRICE_LABEL: '$9.99' };
+  const KEY = 'ABCD1234-EF567890-12345678-90ABCDEF';
+  const reply = (status: number, body: unknown) => vi.fn(async () => ({ ok: status < 400, status, json: async () => body }));
+
+  it('stays off without a strong secret and a real https link; Stripe wins when both are set', async () => {
+    expect(storeConfig({ ...genv, LICENSE_SECRET: 'short' })).toBe(null);
+    expect(storeConfig({ ...genv, GUMROAD_URL: 'javascript:alert(1)' })).toBe(null);
+    expect(storeConfig({ ...genv, GUMROAD_URL: '' })).toBe(null);
+    expect(storeConfig({ ...env, ...genv })!.provider).toBe('stripe');
+    const cfg = storeConfig(genv)!;
+    expect(cfg.provider).toBe('gumroad');
+    expect(await createCheckout(cfg, 'https://play.example')).toBe('https://seller.gumroad.com/l/pass');
+    expect(await priceLabel(cfg, priceFor(cfg))).toBe('$9.99');
+    expect(await claim(cfg, 'cs_test_abcdefgh')).toBe(null);
+  });
+  it('a good key becomes a pass code that never contains the key, and counts as a purchase only once', async () => {
+    const f = reply(200, { success: true, uses: 1, purchase: { refunded: false, chargebacked: false } }); vi.stubGlobal('fetch', f);
+    const r = (await redeem(storeConfig(genv)!, ` ${KEY} `))!;
+    expect(r.first).toBe(true);
+    expect(r.code).not.toContain(KEY);
+    expect(Buffer.from(r.code.split('.')[1], 'base64url').toString()).not.toContain(KEY.slice(0, 8));
+    expect(hasPass(storeConfig(genv), [r.code])).toBe(true);
+    const [url, init] = f.mock.calls[0] as unknown as [string, { body: string }];
+    expect(url).toBe('https://api.gumroad.com/v2/licenses/verify');
+    const body = new URLSearchParams(init.body);
+    expect(body.get('product_id')).toBe('prod_1');
+    expect(body.get('license_key')).toBe(KEY);
+    vi.stubGlobal('fetch', reply(200, { success: true, uses: 2, purchase: {} }));
+    const again = (await redeem(storeConfig(genv)!, KEY))!;
+    expect(again.first).toBe(false);
+    expect(verifyLicense(SECRET, again.code)?.sid).toBe(verifyLicense(SECRET, r.code)?.sid);
+  });
+  it('refuses unknown, refunded and over-shared keys, and odd input without calling Gumroad', async () => {
+    const cfg = storeConfig(genv)!;
+    vi.stubGlobal('fetch', reply(404, { success: false, message: 'That license does not exist for the provided product.' }));
+    expect(await redeem(cfg, KEY)).toBe(null);
+    vi.stubGlobal('fetch', reply(200, { success: true, uses: 1, purchase: { refunded: true } }));
+    await expect(redeem(cfg, KEY)).rejects.toBeInstanceOf(RedeemError);
+    vi.stubGlobal('fetch', reply(200, { success: true, uses: 11, purchase: {} }));
+    await expect(redeem(cfg, KEY)).rejects.toBeInstanceOf(RedeemError);
+    vi.stubGlobal('fetch', reply(500, {}));
+    await expect(redeem(cfg, KEY)).rejects.not.toBeInstanceOf(RedeemError);
+    const f = reply(200, {}); vi.stubGlobal('fetch', f);
+    expect(await redeem(cfg, '../../etc/passwd')).toBe(null);
+    expect(await redeem(cfg, 42)).toBe(null);
+    expect(await redeem(storeConfig(env)!, KEY)).toBe(null);
+    expect(f).not.toHaveBeenCalled();
   });
 });
 

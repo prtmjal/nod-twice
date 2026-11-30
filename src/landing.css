@@ -211,6 +211,9 @@ section { padding: 44px 0; display: flex; flex-direction: column; gap: 14px; }
 .prose img { max-width: 100%; height: auto; border-radius: 16px; display: block; }
 .prose hr { border: 0; border-top: 1.5px solid var(--line); margin: 32px 0; }
 .post-cta { margin-top: 48px; padding: 24px; background: var(--raised); border: 1.5px solid var(--line); border-radius: 24px; display: flex; flex-direction: column; gap: 12px; }
+.post-play { margin-top: 32px; padding: 20px; background: var(--raised); border: 1.5px solid var(--line); border-radius: 20px; display: flex; flex-direction: column; gap: 12px; }
+.prose .post-play a.btn { color: var(--on-accent); font-weight: 700; text-decoration: none; align-self: flex-start; }
+.post .news { margin-top: 32px; padding: 0; }
 .post-list { list-style: none; margin: 0; padding: 0; }
 .post-list li { padding: 20px 0; border-top: 1.5px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
 .post-list a { font-family: var(--display); font-size: 1.3rem; line-height: 1.2; }

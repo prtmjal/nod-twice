@@ -29,15 +29,21 @@ async function post<T>(url: string, body: unknown): Promise<T> {
   if (!r.ok) throw new Error((j as { error?: string }).error || 'Something went wrong. Try again.');
   return j as T;
 }
+export interface StoreInfo { enabled: boolean; provider?: 'stripe' | 'gumroad'; url?: string; price?: string | null }
 export const shop = {
-  info: null as null | Promise<{ enabled: boolean; price?: string | null }>,
+  info: null as null | Promise<StoreInfo>,
   /** Whether payments are set up on this server, and the local price label. */
   get() { return (this.info ??= fetch('/api/store').then(r => r.json()).catch(() => ({ enabled: false }))); },
   async checkout() { const { url } = await post<{ url: string }>('/api/checkout', {}); location.assign(url); },
+  /** Gumroad opens in a new tab from a plain link; this only adds one to the daily checkout total. */
+  countCheckout() { try { navigator.sendBeacon?.('/api/checkout'); } catch { /* counting is best-effort */ } },
+  /** Gumroad: swap the license key from the receipt for a pass code. */
+  async redeem(key: string) { const { code } = await post<{ code: string }>('/api/redeem', { key: key.trim() }); savePass(code); net.sendPasses(); return code; },
   /** After Stripe sends the player back with ?paid=..., swap the session for a pass code. */
   async claim(session: string) { const { code } = await post<{ code: string }>('/api/claim', { session }); savePass(code); net.sendPasses(); return code; },
   async restore(code: string) {
     const c = code.trim();
+    if (!c.startsWith('TAD1.') && /^[A-Za-z0-9-]{16,64}$/.test(c) && (await this.get()).provider === 'gumroad') { await this.redeem(c); return; }
     const { ok } = await post<{ ok: boolean }>('/api/verify', { code: c });
     if (!ok) throw new Error('That pass code didn’t work. Check it and try again.');
     savePass(c); net.sendPasses();

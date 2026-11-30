@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { canonicalFromEnv, fillPage, hostsFromEnv, robots, route, sitemap } from '../server/hosts';
 // @ts-expect-error plain JS module shared with the build script
-import { indexPage, loadPosts, parsePost, postPage, renderBody } from '../scripts/blog-lib.mjs';
+import { indexPage, loadPosts, parsePost, postPage, renderBody, withPlayBox } from '../scripts/blog-lib.mjs';
 import { DECK } from '../shared/content';
 
 const H = hostsFromEnv({ SITE_URL: 'https://example.com', PLAY_URL: 'https://play.example.com' })!;
@@ -101,7 +101,15 @@ describe('blog', () => {
       expect(html).toContain(`<link rel="canonical" href="__SITE__/blog/${p.slug}" />`);
       expect(html).toContain('"@type":"BlogPosting"');
       expect(html).toContain('href="/play"');
+      expect(html).toContain('id="news-form"');
     }
+    const long = posts.find(p => (renderBody(p) as string).split('<h2').length > 3)!;
+    expect(postPage(long, css)).toContain('class="post-play"');
+    expect(withPlayBox('<p>a</p><h2>One</h2><p>b</p>')).not.toContain('post-play');
+    const boxed = withPlayBox('<p>a</p><h2>One</h2><p>b</p><h2>Two</h2><p>c</p><h2>Three</h2>') as string;
+    expect(boxed.indexOf('post-play')).toBeGreaterThan(boxed.indexOf('One'));
+    expect(boxed.indexOf('post-play')).toBeLessThan(boxed.indexOf('Two'));
+    expect(postPage(long, css, '<script type="module" src="/assets/index-x.js"></script>')).toContain('src="/assets/index-x.js"');
     expect(indexPage(posts, css)).toContain(`/blog/${posts[0].slug}`);
   });
   it('drafts and files starting with _ are not published', () => {

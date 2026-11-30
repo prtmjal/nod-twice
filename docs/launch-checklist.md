@@ -35,7 +35,7 @@ Status as of November 2026. ✅ done in code · 🟡 needs you · ⬜ not starte
   - [ ] India IT Act 67/67A and the DPDP Act
   - [ ] EU accessibility and consumer law, if selling in the EU
 - 🟡 **Content review** of all 619 cards (536 free together, 43 free apart, 40 Couple Pass) plus 83 match-list ideas and the secret roles by an LGBTQ+ sex educator.
-- 🟡 **Payments**, if you want them at launch:
+- 🟡 **Payments**, if you want them at launch. Without a Stripe account (an individual seller in India), use Gumroad instead: ✅ license-key checkout is built; 🟡 get Gumroad's written OK, create the product with license keys, then set `GUMROAD_PRODUCT_ID`, `GUMROAD_URL`, `GUMROAD_PRICE_LABEL` and `LICENSE_SECRET` (see README). For Stripe:
   - [ ] get Stripe's written approval (describe it as a couples' relationship and conversation game)
   - [ ] create the one-time price, plus optional regional prices
   - [ ] set `STRIPE_SECRET_KEY`, `STRIPE_PRICE_PASS` and `LICENSE_SECRET` (keep it forever)

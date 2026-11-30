@@ -35,8 +35,9 @@ export function renderBody(post) {
 
 const nice = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-/** `css` is the landing page's stylesheet link. __SITE__ and __PLAY__ are filled in by the server when it serves the page. */
-function shell({ css, title, description, path, type, extraHead = '', main }) {
+/** `css` is the landing page's stylesheet link (and `js` its small script, which runs the optional email form).
+ * __SITE__ and __PLAY__ are filled in by the server when it serves the page. */
+function shell({ css, js = '', title, description, path, type, extraHead = '', main }) {
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -57,7 +58,7 @@ function shell({ css, title, description, path, type, extraHead = '', main }) {
     <meta property="og:image" content="__SITE__/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
     ${extraHead}
-    ${css}
+    ${css}${js ? `\n    ${js}` : ''}
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -77,7 +78,34 @@ ${main}
 `;
 }
 
-export function postPage(post, css) {
+// A quiet "play these" box partway through a post, so readers don't have to reach the end to find the game.
+const PLAY_BOX = `<aside class="post-play" aria-label="Play these together">
+<p><b>Play these with your partner.</b> Each of you answers on your own phone, and the answers open together. Free, no app, and Pass is always one tap.</p>
+<a class="btn" href="/play">Start a game</a>
+</aside>
+`;
+
+/** Puts the play box before the post's second section heading (posts with fewer than three sections get only the end box). */
+export function withPlayBox(html) {
+  const heads = [...html.matchAll(/<h2[\s>]/g)];
+  if (heads.length < 3) return html;
+  const at = heads[1].index;
+  return html.slice(0, at) + PLAY_BOX + html.slice(at);
+}
+
+// The optional email list. Hidden until the page's script finds the list is set up on the server.
+const NEWS = `      <section class="news" id="news" aria-labelledby="news-h" hidden>
+        <h2 id="news-h">One question for tonight, now and then</h2>
+        <p class="muted">Optional. New questions and decks, never linked to your nights.</p>
+        <form id="news-form" class="news-form" novalidate>
+          <label class="sr-only" for="news-email">Email address</label>
+          <input id="news-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required />
+          <button class="btn" type="submit">Send me new questions</button>
+        </form>
+        <p class="micro" id="news-msg" role="status">You'll get one email to confirm. Unsubscribe anytime.</p>
+      </section>`;
+
+export function postPage(post, css, js = '') {
   const org = { '@type': 'Organization', name: 'Nod Twice', url: '__SITE__/', logo: { '@type': 'ImageObject', url: '__SITE__/icon-512.png' } };
   const ld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, description: post.description, datePublished: post.date, dateModified: post.updated, image: '__SITE__/og.png', author: org, publisher: org, mainEntityOfPage: `__SITE__/blog/${post.slug}` };
   const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
@@ -86,20 +114,21 @@ export function postPage(post, css) {
     { '@type': 'ListItem', position: 3, name: post.title, item: `__SITE__/blog/${post.slug}` } ] };
   const jsonld = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
   return shell({
-    css, title: `${post.title} | Nod Twice`, description: post.description, path: `/blog/${post.slug}`, type: 'article',
+    css, js, title: `${post.title} | Nod Twice`, description: post.description, path: `/blog/${post.slug}`, type: 'article',
     extraHead: `<meta property="article:published_time" content="${post.date}" />\n    ${jsonld(ld)}\n    ${jsonld(crumbs)}`,
     main: `      <article>
         <p class="post-meta"><a href="/blog">Blog</a> · <time datetime="${post.date}">${nice(post.date)}</time></p>
         <h1>${esc(post.title)}</h1>
         <div class="prose">
-${renderBody(post)}
+${withPlayBox(renderBody(post))}
         </div>
       </article>
       <aside class="post-cta">
         <h2>Tonight's a good night to ask.</h2>
         <p class="muted">Two phones. One link. No app.</p>
         <a class="btn" href="/play">Start a game</a>
-      </aside>`,
+      </aside>
+${NEWS}`,
   });
 }
 

@@ -61,6 +61,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .btn:active { transform: scale(.97); }
 .btn[disabled] { opacity: .45; cursor: not-allowed; }
+a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; }
 .btn.ghost { background: transparent; color: var(--fg); border: 1.5px solid var(--line); }
 .btn.small { width: auto; min-height: 40px; padding: 8px 14px; font-size: .9rem; border-radius: 12px; }
 /* Consent controls look identical in every theme so they are never lost in a moody palette.
