@@ -77,7 +77,7 @@ A ritual only works if it is easy enough to repeat. Here is one that takes about
 3. **Write one line each.** At the end, each of you writes one sentence about the year on a piece of paper or in a shared note: something you are grateful for.
 4. **Save it.** Keep the lines in a folder, a jar or a notebook. Next year, read last year's before you start.
 
-After a few years, that folder becomes a small history of you two, in your own words. If you want a different kind of look back, our [relationship check-in questions](/blog/relationship-check-in-questions) work well for a mid-year version.
+After a few years, that folder becomes a small history of you two, in your own words. If you want a different kind of look back, our [relationship check-in questions](/blog/relationship-check-in-questions) work well for a mid-year version. The same idea works on the last night of December too: see [New Year's Eve at home: questions and games for couples](/blog/new-years-eve-at-home-questions-for-couples).
 
 ## When you would rather not make the list yourself
 

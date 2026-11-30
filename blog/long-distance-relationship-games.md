@@ -27,7 +27,7 @@ A small game changes the question. Instead of "what did you do today?" you are s
 When schedules clash, a long call is not realistic. These fit into the gaps:
 
 - **Photo of the hour.** Send one photo of whatever is in front of you at lunchtime. No caption allowed. Guess the story later.
-- **Voice note postcard.** Record 30 seconds about one thing you noticed today, and trade.
+- **Voice note postcard.** Record 30 seconds about one thing you noticed today, and trade. For the holidays, see [Christmas apart: games for long-distance couples](/blog/christmas-apart-games-for-long-distance-couples).
 - **A song swap.** Send one track a day for a week. Reply only with a single word.
 
 Text-only ideas deserve their own page: [games to play with your partner over text](/blog/games-to-play-with-your-partner-over-text) has plenty of them.
