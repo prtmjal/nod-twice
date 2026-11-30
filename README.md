@@ -92,7 +92,7 @@ At the end of a night, each partner can privately say they'd be happy to share a
 
 ## Couple Pass (optional payments)
 
-The game is free unless you turn payments on. The Couple Pass is a one-time purchase that adds 40 extra cards in three decks (Long distance, Love languages, Slow nights) to the levels a couple already plays. One purchase covers both partners. There is no database: after payment the phone keeps a signed pass code, and bringing it into a room turns the pass on for both phones. The code can be pasted on a new phone under Settings.
+The game is free unless you turn payments on. The Couple Pass is a one-time purchase that adds 100 extra cards in five decks (Long distance, Love languages, Slow nights, Us next year, Playful nights) to the levels a couple already plays. One purchase covers both partners. There is no database: after payment the phone keeps a signed pass code, and bringing it into a room turns the pass on for both phones. The code can be pasted on a new phone under Settings.
 
 To turn it on, set these on your host:
 
