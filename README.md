@@ -104,6 +104,17 @@ To turn it on, set these on your host:
 | `LICENSE_SECRET` | A random string of at least 32 characters. Keep it forever: changing it invalidates every pass code |
 | `PUBLIC_URL` | Optional. Your public address, e.g. `https://play.yourdomain.com`, for Stripe's return link |
 
+**Or sell through Gumroad** (works for an individual seller without a Stripe account). Create a digital product with license keys turned on, then set `LICENSE_SECRET` plus:
+
+| Variable | What it is |
+|---|---|
+| `GUMROAD_PRODUCT_ID` | The product's ID (Gumroad shows it in the product's license key settings) |
+| `GUMROAD_URL` | The product's checkout link, e.g. `https://yourname.gumroad.com/l/couple-pass` |
+| `GUMROAD_PRICE_LABEL` | Optional. The price as shown on the button, e.g. `$9.99` |
+| `GUMROAD_MAX_USES` | Optional. How many phones one key may unlock (default 10; one purchase already covers both partners in a room) |
+
+The map's "Get the Couple Pass" button opens Gumroad in a new tab; the buyer pastes the license key from their receipt, and the server checks it with Gumroad (refunded or charged-back keys are refused) and gives the phone a pass code. Stripe wins if both are set. Get Gumroad's written OK for the product before switching this on.
+
 Before going live, ask Stripe to approve the business in writing (describe it as a couples' relationship and conversation game), set a discreet statement descriptor in the Stripe dashboard, and change the landing page FAQ answer "Is it free?" in `index.html`.
 
 ## How it works

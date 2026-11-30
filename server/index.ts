@@ -12,7 +12,7 @@ import { newsConfig, subscribe, validEmail } from './news';
 import { STATS_PAGE, Stats } from './stats';
 import { canonicalFromEnv, fillPage, hostsFromEnv, robots, route, sitemap } from './hosts';
 import { KIT, RETAILERS, affiliateUrl, plainUrl, type KitId } from '../shared/shop';
-import { claim, createCheckout, hasPass, priceFor, priceLabel, storeConfig, validPasses } from './store';
+import { claim, createCheckout, hasPass, priceFor, priceLabel, redeem, RedeemError, storeConfig, validPasses } from './store';
 import { ADULT_REQUIRED, REACTIONS, isAdultAttested, type Action } from '../shared/protocol';
 
 const PORT = Number(process.env.PORT || 3001);
@@ -244,13 +244,13 @@ app.get('/stats', (_, res) => {
   res.type('html').send(STATS_PAGE);
 });
 
-/* ---------------- Couple Pass (off unless Stripe is configured) ---------------- */
+/* ---------------- Couple Pass (off unless Stripe or Gumroad is configured) ---------------- */
 const store = storeConfig();
 const countryOf = (h: Record<string, unknown>) => String(h['cf-ipcountry'] || h['x-vercel-ip-country'] || h['fly-client-ip-country'] || '').slice(0, 2) || undefined;
 const reqIp = (req: express.Request) => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
 app.get('/api/store', async (req, res) => {
   if (!store) return res.json({ enabled: false });
-  res.json({ enabled: true, price: await priceLabel(store, priceFor(store, countryOf(req.headers))) });
+  res.json({ enabled: true, provider: store.provider, url: store.gumroad?.url, price: await priceLabel(store, priceFor(store, countryOf(req.headers))) });
 });
 app.post('/api/checkout', express.json({ limit: '2kb' }), async (req, res) => {
   if (!store) return res.status(404).json({ error: 'Payments are not set up.' });
@@ -267,6 +267,19 @@ app.post('/api/claim', express.json({ limit: '2kb' }), async (req, res) => {
     stats.count('purchased');
     res.json({ code });
   } catch { res.status(502).json({ error: 'Couldn’t confirm the payment. Try again in a moment.' }); }
+});
+// Gumroad: the buyer pastes the license key from their receipt; it becomes a pass code like a Stripe purchase.
+app.post('/api/redeem', express.json({ limit: '2kb' }), async (req, res) => {
+  if (!store?.gumroad) return res.status(404).json({ error: 'Payments are not set up.' });
+  if (limited('redeem:' + reqIp(req), 10, 60 * 60 * 1000)) return res.status(429).json({ error: 'Too many tries. Try again later.' });
+  try {
+    const r = await redeem(store, req.body?.key);
+    if (!r) return res.status(402).json({ error: 'That key didn’t work. Copy it from your Gumroad receipt and try again.' });
+    if (r.first) stats.count('purchased');
+    res.json({ code: r.code });
+  } catch (e) {
+    res.status(e instanceof RedeemError ? 402 : 502).json({ error: e instanceof RedeemError ? e.message : 'Couldn’t check the key. Try again in a moment.' });
+  }
 });
 app.post('/api/verify', express.json({ limit: '2kb' }), (req, res) => {
   if (limited('verify:' + reqIp(req), 30, 60 * 60 * 1000)) return res.status(429).json({ ok: false });
