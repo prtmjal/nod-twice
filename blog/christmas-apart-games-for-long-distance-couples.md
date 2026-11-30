@@ -37,7 +37,7 @@ Games are the loud part. Rituals are the quiet part, and they often matter more.
 - **A shared countdown.** Not to Christmas, but to the next time you will be in the same place. Say the number out loud at the end of the call.
 - **The goodnight line.** End the call with the same sentence you would say if you were lying next to each other.
 
-For more ideas that work all year, see [long distance relationship games that don't feel like homework](/blog/long-distance-relationship-games) and [FaceTime games for couples](/blog/facetime-games-for-couples).
+For more ideas that work all year, see [long distance relationship games that don't feel like homework](/blog/long-distance-relationship-games) and [FaceTime games for couples](/blog/facetime-games-for-couples). If you are still looking for a present, try [gift ideas that aren't things](/blog/christmas-gift-ideas-for-couples-that-arent-things).
 
 ## When the day gets heavy
 
