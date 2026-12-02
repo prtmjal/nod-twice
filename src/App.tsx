@@ -123,12 +123,12 @@ export default function App() {
 // and block sound. Suggest the real browser, once, without blocking play.
 const IN_APP = /Instagram|FBAN|FBAV|FB_IAB|Messenger|TikTok|musical_ly|Bytedance|WhatsApp|Snapchat|Line\/|LinkedInApp|Twitter/i;
 function InAppBanner() {
-  const [hide, setHide] = useState(() => typeof navigator === 'undefined' || !IN_APP.test(navigator.userAgent) || sessionStorage.getItem('tad.iab') === '1');
+  const [hide, setHide] = useState(() => typeof navigator === 'undefined' || !IN_APP.test(navigator.userAgent) || sessionStorage.getItem('nod.iab') === '1');
   const [copied, setCopied] = useState(false);
   if (hide) return null;
   const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
   const copy = async () => { try { await navigator.clipboard.writeText(location.href); setCopied(true); } catch { /* copy blocked */ } };
-  const close = () => { try { sessionStorage.setItem('tad.iab', '1'); } catch { /* ignore */ } setHide(true); };
+  const close = () => { try { sessionStorage.setItem('nod.iab', '1'); } catch { /* ignore */ } setHide(true); };
   return (
     <div className="iab" role="note">
       <p>For the smoothest night, open this in {ios ? 'Safari' : 'Chrome'}: tap <b>⋯</b> then <b>Open in browser</b>.</p>
@@ -872,11 +872,11 @@ function ShareOffer({ view, theme, toast }: { view: View; theme: RoomProps['them
 /** After a couple's second night, once: why adding the game to the home screen keeps progress safe. */
 function InstallPrompt({ sessions }: { sessions: number }) {
   const standalone = typeof matchMedia !== 'undefined' && (matchMedia('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone === true);
-  const [hidden, setHidden] = useState(() => standalone || store.get('tad.a2hs') === 'no');
+  const [hidden, setHidden] = useState(() => standalone || store.get('nod.a2hs') === 'no');
   if (hidden || sessions < 2) return null;
   const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-  const deferred = (window as unknown as { __tadInstall?: Event & { prompt: () => Promise<void> } }).__tadInstall;
-  const close = () => { store.set('tad.a2hs', 'no'); setHidden(true); };
+  const deferred = (window as unknown as { __nodInstall?: Event & { prompt: () => Promise<void> } }).__nodInstall;
+  const close = () => { store.set('nod.a2hs', 'no'); setHidden(true); };
   return (
     <div className="panel install">
       <p className="eyebrow">Keep your progress safe</p>
@@ -1006,7 +1006,7 @@ function ShopSettings() {
       <p className="tiny muted">After a night and on the map, clearly marked as ads. {c === 'off' ? 'Turned off.' : `Shops for ${name(c)}.`} Your country is guessed on this phone from its time zone and is never sent to us.</p>
       <div className="row">
         <button className="ctrl" aria-pressed={c !== 'off'} onClick={() => { setShopCountry(c === 'off' ? 'auto' : 'off'); force(n => n + 1); }}>{c === 'off' ? 'Turn on' : 'Turn off'}</button>
-        {c !== 'off' && <select className="ctrl" aria-label="Country for shop suggestions" value={store.get('tad.shop') || 'auto'} onChange={e => { setShopCountry(e.target.value as 'auto'); force(n => n + 1); }}>
+        {c !== 'off' && <select className="ctrl" aria-label="Country for shop suggestions" value={store.get('nod.shop') || 'auto'} onChange={e => { setShopCountry(e.target.value as 'auto'); force(n => n + 1); }}>
           <option value="auto">Auto ({name(guess)})</option>
           {Object.keys(BY_COUNTRY).map(cc => <option key={cc} value={cc}>{name(cc)}</option>)}
         </select>}

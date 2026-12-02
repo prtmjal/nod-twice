@@ -6,7 +6,7 @@ import { store } from './net';
 
 /* ---------------- preferences (this phone only) ---------------- */
 export type HapticLevel = 'off' | 'subtle' | 'normal';
-const K = { sfx: 'tad.sfx', hap: 'tad.haptics', beat: 'tad.beat', quiet: 'tad.quiet', vol: 'tad.musicvol' };
+const K = { sfx: 'nod.sfx', hap: 'nod.haptics', beat: 'nod.beat', quiet: 'nod.quiet', vol: 'nod.musicvol' };
 
 export const canVibrate = typeof navigator !== 'undefined' && 'vibrate' in navigator;
 

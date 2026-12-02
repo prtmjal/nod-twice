@@ -4,8 +4,8 @@ import { useState, type ReactNode } from 'react';
 import { m, AnimatePresence } from 'motion/react';
 import { store } from './net';
 
-const INTRO_KEY = 'tad.intro';
-const TIPS_KEY = 'tad.tips';
+const INTRO_KEY = 'nod.intro';
+const TIPS_KEY = 'nod.tips';
 
 export const introSeen = () => store.get(INTRO_KEY) === '1';
 export const markIntroSeen = () => store.set(INTRO_KEY, '1');

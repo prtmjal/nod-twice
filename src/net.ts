@@ -3,7 +3,7 @@ import { io, type Socket } from 'socket.io-client';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { emptyProgress, type Action, type Progress, type View } from '../shared/protocol';
 
-const K = { age: 'tad.age2', name: 'tad.name', prog: 'tad.progress', sess: 'tad.session', vibe: 'tad.vibe', mode: 'tad.mode', sound: 'tad.haptics', plain: 'tad.plain', passes: 'tad.passes' };
+const K = { age: 'nod.age2', name: 'nod.name', prog: 'nod.progress', sess: 'nod.session', vibe: 'nod.vibe', mode: 'nod.mode', sound: 'nod.haptics', plain: 'nod.plain', passes: 'nod.passes' };
 export const store = {
   get(k: string) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k: string, v: string) { try { localStorage.setItem(k, v); } catch { /* storage blocked: keep going */ } },

@@ -31,9 +31,9 @@ export function guessCountry(): string | null {
 
 /** The player's own choice wins: a country code, or 'off' to hide shop links. */
 export function shopCountry(): string | 'off' | null {
-  const o = store.get('tad.shop');
+  const o = store.get('nod.shop');
   if (o === 'off') return 'off';
   if (o && /^[A-Z]{2}$/.test(o)) return o;
   return guessCountry();
 }
-export const setShopCountry = (v: string | 'off' | 'auto') => (v === 'auto' ? store.del('tad.shop') : store.set('tad.shop', v));
+export const setShopCountry = (v: string | 'off' | 'auto') => (v === 'auto' ? store.del('nod.shop') : store.set('nod.shop', v));

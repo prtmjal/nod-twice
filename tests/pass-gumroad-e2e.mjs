@@ -41,7 +41,7 @@ try {
   await key.fill(GOOD); await click(A, 'Unlock');
   await A.getByText(/On for both of you/).waitFor({ timeout: 15000 });
   await B.getByText(/On for both of you/).waitFor();
-  const stored = await A.evaluate(() => JSON.parse(localStorage.getItem('tad.passes') || '[]'));
+  const stored = await A.evaluate(() => JSON.parse(localStorage.getItem('nod.passes') || '[]'));
   if (stored.length < 1 || stored.some(c => c.includes(GOOD))) throw new Error('pass code missing or contains the key');
   ok = errors.length === 0;
   console.log(JSON.stringify({ wrongKeyRefused: true, passOnBothPhones: true, keyNotStored: true, errors }, null, 2));

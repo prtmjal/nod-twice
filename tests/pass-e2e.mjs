@@ -48,10 +48,10 @@ try {
   await B.getByText(/On for both of you/).waitFor();
   await B.locator('.panel.pass').scrollIntoViewIfNeeded(); await B.screenshot({ path: 'tests/shots/pass-on.png' });
   // The pass code is now kept on the partner's phone as well.
-  const bHas = await B.evaluate(() => (JSON.parse(localStorage.getItem('tad.passes') || '[]')).length);
+  const bHas = await B.evaluate(() => (JSON.parse(localStorage.getItem('nod.passes') || '[]')).length);
   if (bHas < 1) throw new Error('pass code did not reach the partner phone');
   // The code works on a brand-new phone too.
-  const passCode = await A.evaluate(() => JSON.parse(localStorage.getItem('tad.passes'))[0]);
+  const passCode = await A.evaluate(() => JSON.parse(localStorage.getItem('nod.passes'))[0]);
   const C = await (await browser.newContext()).newPage();
   await C.goto('http://localhost:3002/play');
   const verify = await C.evaluate(async c => (await fetch('/api/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: c }) })).json(), passCode);

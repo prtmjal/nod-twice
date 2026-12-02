@@ -240,8 +240,8 @@ await C.goto(URL + '#backup=' + encodeURIComponent(backupCode));
 await C.check('#adult'); await click(C, 'let’s go'); await click(C, 'Skip');
 await C.getByRole('button', { name: 'Restore', exact: true }).click();
 await C.getByText('Progress restored').waitFor();
-const restored = await C.evaluate(() => JSON.parse(localStorage.getItem('tad.progress')));
-const original = await A.evaluate(() => JSON.parse(localStorage.getItem('tad.progress')));
+const restored = await C.evaluate(() => JSON.parse(localStorage.getItem('nod.progress')));
+const original = await A.evaluate(() => JSON.parse(localStorage.getItem('nod.progress')));
 if (JSON.stringify(restored.unlocked) !== JSON.stringify(original.unlocked) || restored.sessions !== original.sessions) throw new Error('backup did not restore');
 if (Object.keys(restored.curious || {}).length) throw new Error('backup carried curious taps');
 
