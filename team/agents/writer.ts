@@ -1,0 +1,51 @@
+// Script writer: two Reel scripts a day from the five formats, built on real Level 1-3 cards.
+import { FORMATS, HASHTAGS, type FormatId } from '../config.ts';
+import { askJson, arr, obj, str } from '../lib/claude.ts';
+import { publicCards, pickForDay } from '../lib/cards.ts';
+import { blogPosts } from '../lib/blog.ts';
+import type { Script } from '../lib/rules.ts';
+import type { TeamState } from '../lib/state.ts';
+import { BRAND } from './brand.ts';
+
+const SCHEMA = obj({
+  hook: str('The first screen, on screen from the first frame. 70 characters or fewer.'),
+  slides: arr(str('One question or prompt per screen, 110 characters or fewer.')),
+  endCard: str('Last screen, one line naming the game, such as "Play it on two phones: nodtwice.com".'),
+  caption: str('Instagram and YouTube caption, 2 to 4 short lines, asking people to send it to their partner.'),
+  hashtags: arr(str('A hashtag without the # sign.')),
+  youtubeTitle: str('YouTube Short title, under 95 characters, with the main search phrase.'),
+  pinTitle: str('Pinterest pin title, under 100 characters, a search phrase people type.'),
+  pinDescription: str('Pinterest description, one or two sentences.'),
+  blogSlug: str('The slug of the one blog post this pin should link to, from the list given.'),
+});
+
+export async function writeScript(format: FormatId, day: string, state: TeamState, feedback?: string[]): Promise<Script> {
+  const f = FORMATS.find(x => x.id === format)!;
+  const cards = publicCards();
+  const pool = format === 'more-likely' ? cards.filter(c => c.type === 'Likely') : cards.filter(c => c.type !== 'Likely');
+  const examples = pickForDay(pool.length ? pool : cards, day + format, format === 'game-card' ? 3 : 12);
+  const part = (state.series[format] || 0) + 1;
+  const recent = state.recentLines.slice(-80).map(l => l.text);
+  const posts = blogPosts();
+  const prompt = `Write one faceless short-video script (9:16, text on screen over soft music, about 15 to 30 seconds) for Nod Twice.
+
+Format: ${f.name}
+${f.brief}
+${format === 'closer-series' ? `This is part ${part} of the series. Put "Part ${part}" in the hook.` : ''}
+
+Real cards from the game you can use or adapt (keep their spirit; for "A real card from the game", pick one and use it word for word as the main screen):
+${examples.map(c => `- ${c.text}`).join('\n')}
+
+Lines used in recent posts. Don't repeat them:
+${recent.length ? recent.map(t => `- ${t}`).join('\n') : '- none yet'}
+
+Blog posts the pin can link to (slug: title):
+${posts.map(p => `- ${p.slug}: ${p.title}`).join('\n')}
+
+Hashtags that fit the account: ${HASHTAGS.join(', ')}.
+
+What works right now for couples accounts: a hook that dares the viewer ("no both allowed", "send it to them, no context", "bet you can't get 5 out of 6"), one short line per screen, and a caption that asks for the send. The video must make sense with the sound off.
+${feedback?.length ? `\nThe critic sent the last draft back. Fix every point:\n${feedback.map(p => `- ${p}`).join('\n')}` : ''}`;
+  const s = await askJson<Omit<Script, 'format'>>({ system: BRAND, prompt, schema: SCHEMA, effort: 'medium' });
+  return { format, ...s, hashtags: s.hashtags.map(h => h.replace(/^#/, '')).slice(0, 8) };
+}

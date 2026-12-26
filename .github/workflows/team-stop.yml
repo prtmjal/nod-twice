@@ -1,0 +1,37 @@
+# Stops a queued post when the founder comments "stop R1230" on a team report.
+name: Team stop a post
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  stop:
+    if: >-
+      contains(github.event.issue.labels.*.name, 'team:report') &&
+      github.event.comment.user.login == github.repository_owner &&
+      contains(github.event.comment.body, 'stop')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: team/package-lock.json
+      - run: npm ci
+        working-directory: team
+      - name: Stop the post
+        working-directory: team
+        run: npx tsx run.ts stop
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          COMMENT_AUTHOR: ${{ github.event.comment.user.login }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}

@@ -1,0 +1,58 @@
+# The Nod Twice team's morning run: site check, today's post (written, checked, rendered, queued),
+# Reddit drafts, and the weekly jobs (blog post on Mondays, creators on Wednesdays, numbers on Sundays).
+# Ends with one report issue assigned to the founder. See team/README.md.
+name: Team daily run
+
+on:
+  schedule:
+    - cron: '30 3 * * *' # 9:00 AM IST
+  workflow_dispatch: {}
+
+permissions:
+  contents: write       # the team-state branch and blog post branches
+  issues: write         # the daily report
+  pull-requests: write  # the weekly blog post PR
+
+concurrency:
+  group: team-daily
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            team/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: team
+      - name: Run the team
+        working-directory: team
+        run: npx tsx run.ts daily
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          STATS_TOKEN: ${{ secrets.STATS_TOKEN }}
+          GUMROAD_ACCESS_TOKEN: ${{ secrets.GUMROAD_ACCESS_TOKEN }}
+          AUTO_POST: ${{ vars.AUTO_POST }}
+          PINTEREST_BOARD_ID: ${{ vars.PINTEREST_BOARD_ID }}
+          BUFFER_ORGANIZATION_ID: ${{ vars.BUFFER_ORGANIZATION_ID }}
+          TEAM_MODEL: ${{ vars.TEAM_MODEL }}
+      - name: Keep today's video and pin for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: team-output
+          path: |
+            team/out/**/*.mp4
+            team/out/**/*-pin.png
+          retention-days: 14
+          if-no-files-found: ignore

@@ -347,20 +347,22 @@ if (existsSync(path.join(dist, 'index.html'))) {
     setHeaders: (res, file) => { if (file.includes(`${path.sep}assets${path.sep}`)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable'); },
   }));
   app.get('*', (req, res) => {
+    // The team's morning site check (team/agents/engineer.ts) is left out of the visit totals.
+    const count = (e: 'play' | 'landing' | 'blog') => { if (!String(req.get('user-agent') || '').startsWith('NodTwiceTeam/')) stats.count(e); };
     const r = route(hosts, req.get('host') || '', req.path, req.url.slice(req.path.length), canon);
     if ('redirect' in r) return res.redirect(r.permanent ? 301 : 302, r.redirect);
     if (r.serve === 'play') {
-      stats.count('play');
+      count('play');
       res.setHeader('X-Robots-Tag', 'noindex'); // the game is not a page for search engines
       // Invite links get a proper preview (title, text, picture) in chat apps; the game page itself stays out of search.
       return res.type('html').setHeader('Cache-Control', 'no-cache').send(fillPage(pages.play, hosts, '/play', originOf(req), { canonical: false }));
     }
     const p = req.path.replace(/\/$/, '') || '/';
-    if (p === '/') { stats.count('landing'); return send(req, res, pages.home); }
+    if (p === '/') { count('landing'); return send(req, res, pages.home); }
     if (p === '/privacy') return send(req, res, pages.privacy);
-    if (p === '/blog' && blogIndex) { stats.count('blog'); return send(req, res, blogIndex); }
+    if (p === '/blog' && blogIndex) { count('blog'); return send(req, res, blogIndex); }
     const post = p.startsWith('/blog/') ? blog.get(p.slice(6)) : undefined;
-    if (post) { stats.count('blog'); return send(req, res, post); }
+    if (post) { count('blog'); return send(req, res, post); }
     // Anything else is a real 404, so search engines don't index stray addresses as copies of the home page.
     send(req, res, `<!doctype html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Page not found | Nod Twice</title><meta name="robots" content="noindex" /><link rel="icon" href="/icon.svg" type="image/svg+xml" />${css}</head><body><header class="bar"><a class="logo" href="/"><span class="logo-mark" aria-hidden="true"></span>Nod Twice</a></header><main class="post"><h1>That page isn’t here.</h1><p class="muted post-lead">It may have moved, or the link may be mistyped.</p><p><a class="btn" href="/">Go to the home page</a></p></main></body></html>`, 404);
   });
