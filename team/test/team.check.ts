@@ -1,0 +1,58 @@
+// Checks for the team's own rules. Run with: cd team && npm test
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { checkScript, type Script } from '../lib/rules.ts';
+import { publicCards } from '../lib/cards.ts';
+import { dueAtFor } from '../agents/publisher.ts';
+import { renderReport, type DayReport } from '../agents/lead.ts';
+import { emptyState } from '../lib/state.ts';
+import { formatFor } from '../lib/plan.ts';
+
+const good: Script = {
+  format: 'this-or-that', hook: '5 questions your partner has to answer (no both allowed)',
+  slides: ['Sunrise hike or sleep in?', 'Cook together or order in?', 'Road trip or plane ticket?', 'Love letter or voice note?'],
+  endCard: 'Play it on two phones: nodtwice.com', caption: 'Send it to them, no context.', hashtags: ['couplesgame'],
+  youtubeTitle: 'This or that questions for couples', pinTitle: 'This or that questions for couples', pinDescription: 'Quick questions for two.', blogSlug: 'facetime-games-for-couples',
+};
+
+test('a clean script passes the rules', () => {
+  assert.deepEqual(checkScript(good, [], ['facetime-games-for-couples']), []);
+});
+
+test('the rules catch what the game never says', () => {
+  const bad = { ...good, slides: ['Ask your boyfriend this', 'Wine night or movie night?', 'Who has the sexiest smile?', 'Last chance to play!'] };
+  const p = checkScript(bad, [], ['facetime-games-for-couples']).join(' ');
+  for (const w of ['Gendered', 'drink', 'explicit', 'Pressure']) assert.match(p, new RegExp(w));
+});
+
+test('a repeated hook and a missing blog post are caught', () => {
+  const p = checkScript({ ...good, blogSlug: 'no-such-post' }, [good.hook], ['facetime-games-for-couples']).join(' ');
+  assert.match(p, /used in the last 60 days/); assert.match(p, /doesn't exist/);
+});
+
+test('public cards are free Level 1-3 talk cards only', () => {
+  const cards = publicCards();
+  assert.ok(cards.length > 50);
+  for (const c of cards) { assert.ok(c.l <= 3, c.id); assert.ok(!c.roles && !c.t, c.id); }
+});
+
+test('posts are due two days later at 00:30 UTC', () => {
+  assert.equal(dueAtFor('2026-12-28'), '2026-12-30T00:30:00.000Z');
+  assert.equal(dueAtFor('2026-12-31'), '2027-01-02T00:30:00.000Z');
+});
+
+test('a low-weight format is swapped for the strongest one', () => {
+  const s = emptyState();
+  assert.equal(formatFor('2026-12-28', s), 'game-card'); // a Monday
+  s.weights['game-card'] = 0.5; s.weights['more-likely'] = 1.6;
+  assert.equal(formatFor('2026-12-28', s), 'more-likely');
+});
+
+test('the report says what needs the founder first, and how to stop a post', () => {
+  const r: DayReport = { day: '2026-12-28', post: { code: 'R1230', format: 'this-or-that', hook: good.hook, score: 8, mode: 'scheduled', dueAt: '2026-12-30T00:30:00.000Z', notes: [], criticNotes: [] },
+    checks: [{ name: 'Home page', ok: true, detail: 'ok' }], engineerIssue: null, threads: [], creators: [], seo: null, week: null, calls: 6, errors: [] };
+  const { title, body } = renderReport(r);
+  assert.equal(title, 'Team report, Mon, Dec 28');
+  assert.match(body.split('\n')[0], /R1230 goes live Wed, Dec 30, 6:00 AM IST unless you stop it/);
+  assert.match(body, /comment `stop R1230`/);
+});
