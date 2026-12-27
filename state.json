@@ -29,6 +29,19 @@
    "dueAt": null,
    "status": "not-sent",
    "score": 7
+  },
+  {
+   "code": "R1229",
+   "date": "2026-12-27",
+   "format": "this-or-that",
+   "hook": "You can only keep one. Bet your partner tries to say both.",
+   "buffer": {
+    "instagram": "6b30b793eecc05c0d3d95bc4",
+    "youtube": "6b30b79408ffecf39ecf9ef1"
+   },
+   "dueAt": null,
+   "status": "draft",
+   "score": 7
   }
  ],
  "recentLines": [
@@ -55,10 +68,34 @@
   {
    "date": "2026-12-27",
    "text": "Say \"I like you\" with a long text, or a surprise snack?"
+  },
+  {
+   "date": "2026-12-27",
+   "text": "You can only keep one. Bet your partner tries to say both."
+  },
+  {
+   "date": "2026-12-27",
+   "text": "Rewatch the moment we met, or get a sneak peek of us at 80?"
+  },
+  {
+   "date": "2026-12-27",
+   "text": "Karaoke duet, or dramatic solo while the other one films?"
+  },
+  {
+   "date": "2026-12-27",
+   "text": "Sunday in pajamas, or Sunday road trip with no map?"
+  },
+  {
+   "date": "2026-12-27",
+   "text": "Always pick the movie, or always pick the snacks?"
+  },
+  {
+   "date": "2026-12-27",
+   "text": "A kiss mid-sentence, or a flirty whisper across a crowded room?"
   }
  ],
  "series": {
-  "this-or-that": 1
+  "this-or-that": 2
  },
  "weights": {
   "this-or-that": 1,
