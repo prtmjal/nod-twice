@@ -73,3 +73,11 @@ test('the report says how many rewrites a script took, or how many failed', () =
   const dropped = renderReport({ ...base, post: { code: 'R1230', format: 'this-or-that', hook: '', score: 0, mode: 'dropped', dueAt: null, notes: [], criticNotes: ['Hook is generic'], rounds: 4 } });
   assert.match(dropped.body, /both drafts and 4 rewrites made from its notes/);
 });
+
+test('numbers the writer puts in front of a screen are taken off', async () => {
+  const { stripNumber } = await import('../agents/writer.ts');
+  for (const t of ['2. Text or call?', '#2 Text or call?', '(2) Text or call?', '2) Text or call?', 'Q2: Text or call?', '2 - Text or call?']) assert.equal(stripNumber(t), 'Text or call?', t);
+  assert.equal(stripNumber('3 a.m. snack or sunrise walk?'), '3 a.m. snack or sunrise walk?');
+  assert.equal(stripNumber('1.5 hours or 2?'), '1.5 hours or 2?');
+  assert.equal(stripNumber('Text or call?'), 'Text or call?');
+});
