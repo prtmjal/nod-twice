@@ -9,6 +9,16 @@
    "dueAt": null,
    "status": "dropped",
    "score": 0
+  },
+  {
+   "code": "R1229",
+   "date": "2026-12-27",
+   "format": "this-or-that",
+   "hook": "Kiss hello or kiss goodnight? You can't say both.",
+   "buffer": {},
+   "dueAt": null,
+   "status": "dropped",
+   "score": 7
   }
  ],
  "recentLines": [],
