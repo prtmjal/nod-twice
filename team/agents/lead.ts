@@ -8,7 +8,7 @@ import type { Week } from './analyst.ts';
 
 export interface DayReport {
   day: string;
-  post: null | { code: string; format: string; hook: string; score: number; mode: 'draft' | 'scheduled' | 'not-sent' | 'dropped'; dueAt: string | null; notes: string[]; criticNotes: string[] };
+  post: null | { code: string; format: string; hook: string; score: number; mode: 'draft' | 'scheduled' | 'not-sent' | 'dropped'; dueAt: string | null; notes: string[]; criticNotes: string[]; rounds?: number };
   checks: Check[];
   engineerIssue: string | null;
   threads: Thread[];
@@ -38,9 +38,11 @@ export function renderReport(r: DayReport): { title: string; body: string } {
 
   if (p) {
     parts.push(`## Today's post: ${p.code}`);
-    if (p.mode === 'dropped') parts.push(`The critic dropped both drafts today, so nothing was made. Its notes:\n${p.criticNotes.map(n => `- ${n}`).join('\n')}`);
+    if (p.mode === 'dropped') parts.push(p.hook
+      ? `The script passed the critic, but the finished video didn't, so nothing was queued. What the critic saw:\n${p.criticNotes.map(n => `- ${n}`).join('\n')}`
+      : `The critic rejected both drafts and ${p.rounds ?? 0} rewrite${p.rounds === 1 ? '' : 's'} made from its notes, so nothing was made today. Its last notes:\n${p.criticNotes.map(n => `- ${n}`).join('\n')}`);
     else {
-      parts.push(`- **Format:** ${FORMATS.find(f => f.id === p.format)?.name ?? p.format}\n- **First screen:** ${p.hook}\n- **Critic's score:** ${p.score} of 10`);
+      parts.push(`- **Format:** ${FORMATS.find(f => f.id === p.format)?.name ?? p.format}\n- **First screen:** ${p.hook}\n- **Critic's score:** ${p.score} of 10${p.rounds ? ` (passed after ${p.rounds} rewrite${p.rounds > 1 ? 's' : ''} from its notes)` : ''}`);
       if (p.mode === 'scheduled') parts.push(`It goes out on Instagram, YouTube and Pinterest at ${fmt(p.dueAt!, 'Asia/Kolkata')} IST (${fmt(p.dueAt!, 'America/New_York')} in New York).\n\nTo stop it, comment \`stop ${p.code}\` on this issue.`);
       if (p.mode === 'draft') parts.push('It is saved as a draft in Buffer and won\u2019t be published. Once you say yes to auto-posting, posts like this go live by themselves.');
       if (p.mode === 'not-sent') parts.push('It was not sent to Buffer.');
