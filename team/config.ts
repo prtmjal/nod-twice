@@ -23,6 +23,10 @@ export const PASS_SCORE = 7;
 /** When the critic rejects both drafts, the writer revises the better one with the critic's notes, up to this many times, until one passes. */
 export const REWRITES = 4;
 
+/** The Reddit scout is off: Reddit refuses requests from GitHub's servers and stopped giving out new API keys on
+ * Oct 31, 2026. Set this to true only if the team gets Reddit API access (REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET). */
+export const REDDIT_SCOUT = false;
+
 export type FormatId = 'this-or-that' | 'more-likely' | 'closer-series' | 'know-your-partner' | 'game-card';
 
 export const FORMATS: { id: FormatId; name: string; brief: string }[] = [
