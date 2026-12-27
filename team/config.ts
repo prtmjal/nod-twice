@@ -9,8 +9,9 @@ export const OWNER_LOGIN = REPO.split('/')[0];
 /** One model for every agent, so prompts and costs stay predictable. Change it with the TEAM_MODEL repo variable. */
 export const MODEL = process.env.TEAM_MODEL || 'claude-opus-5-6';
 
-/** Posts go live at this UTC time: 00:30 UTC is 7:30 PM in New York (the evening before) and 6 AM in Kolkata. */
-export const POST_TIME_UTC = '00:30';
+/** Posts go live at this UTC time, picked for US evenings, when Instagram engagement peaks (6 to 11 PM local):
+ * 02:00 UTC is 9 PM in New York and 6 PM in Los Angeles the evening before (10 PM and 7 PM in summer), and 7:30 AM in Kolkata. */
+export const POST_TIME_UTC = '02:00';
 /** Days between the run that makes a post and the day it goes live. Two days gives the founder at least 36 hours to stop it. */
 export const LEAD_DAYS = 2;
 

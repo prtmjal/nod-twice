@@ -36,9 +36,9 @@ test('public cards are free Level 1-3 talk cards only', () => {
   for (const c of cards) { assert.ok(c.l <= 3, c.id); assert.ok(!c.roles && !c.t, c.id); }
 });
 
-test('posts are due two days later at 00:30 UTC', () => {
-  assert.equal(dueAtFor('2026-12-28'), '2026-12-30T00:30:00.000Z');
-  assert.equal(dueAtFor('2026-12-31'), '2027-01-02T00:30:00.000Z');
+test('posts are due two days later at 02:00 UTC', () => {
+  assert.equal(dueAtFor('2026-12-28'), '2026-12-30T02:00:00.000Z');
+  assert.equal(dueAtFor('2026-12-31'), '2027-01-02T02:00:00.000Z');
 });
 
 test('a low-weight format is swapped for the strongest one', () => {
@@ -49,11 +49,11 @@ test('a low-weight format is swapped for the strongest one', () => {
 });
 
 test('the report says what needs the founder first, and how to stop a post', () => {
-  const r: DayReport = { day: '2026-12-28', post: { code: 'R1230', format: 'this-or-that', hook: good.hook, score: 8, mode: 'scheduled', dueAt: '2026-12-30T00:30:00.000Z', notes: [], criticNotes: [] },
+  const r: DayReport = { day: '2026-12-28', post: { code: 'R1230', format: 'this-or-that', hook: good.hook, score: 8, mode: 'scheduled', dueAt: '2026-12-30T02:00:00.000Z', notes: [], criticNotes: [] },
     checks: [{ name: 'Home page', ok: true, detail: 'ok' }], engineerIssue: null, threads: [], creators: [], seo: null, week: null, calls: 6, errors: [] };
   const { title, body } = renderReport(r);
   assert.equal(title, 'Team report, Mon, Dec 28');
-  assert.match(body.split('\n')[0], /R1230 goes live Wed, Dec 30, 6:00 AM IST unless you stop it/);
+  assert.match(body.split('\n')[0], /R1230 goes live Wed, Dec 30, 7:30 AM IST unless you stop it/);
   assert.match(body, /comment `stop R1230`/);
 });
 
