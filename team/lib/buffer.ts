@@ -20,12 +20,19 @@ export async function graphql<T>(query: string, variables: Record<string, unknow
     });
     const body = (await res.json().catch(() => null)) as { data?: T; errors?: { message?: string }[] } | null;
     if (!res.ok) return { ok: false, error: `Buffer answered ${res.status}${body?.errors?.[0]?.message ? `: ${body.errors[0].message}` : ''}` };
-    if (body?.errors?.length) return { ok: false, error: body.errors.map(e => e.message ?? 'error').join('; ').slice(0, 400) };
+    if (body?.errors?.length) return { ok: false, error: body.errors.map(e => readableError(e.message ?? 'error')).join('; ').slice(0, 600) };
     if (!body?.data) return { ok: false, error: 'Buffer sent no data' };
     return { ok: true, data: body.data };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : String(e) };
   }
+}
+
+/** GraphQL repeats the whole rejected input before saying what was wrong with it; keep only the reason. */
+export function readableError(m: string): string {
+  if (!/^Variable "\$\w+" got invalid value/.test(m)) return m;
+  const reason = m.slice(m.lastIndexOf('; ') + 2).trim();
+  return reason && reason !== m ? `Buffer rejected the post: ${reason}` : m;
 }
 
 export interface Channel { id: string; name: string; service: string }
@@ -96,8 +103,9 @@ export async function createPost(input: {
   channelId: string; text: string; draft: boolean; dueAt: string | null;
   assets: unknown[]; metadata: Record<string, unknown>;
 }): Promise<Result<{ id: string }>> {
+  // Buffer needs a mode on every post, drafts included; a draft uses the queue mode and is never sent.
   const vars: Record<string, unknown> = { channelId: input.channelId, text: input.text, schedulingType: 'automatic', assets: input.assets, metadata: input.metadata };
-  if (input.draft) vars.saveToDraft = true;
+  if (input.draft) { vars.mode = 'addToQueue'; vars.saveToDraft = true; }
   else { vars.mode = 'customScheduled'; vars.dueAt = input.dueAt; }
   const res = await graphql<{ createPost: { post?: { id: string }; message?: string } }>(
     `mutation CreatePost($input: CreatePostInput!) {

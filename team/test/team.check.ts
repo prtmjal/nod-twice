@@ -81,3 +81,22 @@ test('numbers the writer puts in front of a screen are taken off', async () => {
   assert.equal(stripNumber('1.5 hours or 2?'), '1.5 hours or 2?');
   assert.equal(stripNumber('Text or call?'), 'Text or call?');
 });
+
+test('Buffer input errors keep the reason, not the echoed post', async () => {
+  const { readableError } = await import('../lib/buffer.ts');
+  const m = 'Variable "$input" got invalid value { channelId: "x", text: "Send this; no context" }; Field "mode" of required type "ShareMode!" was not provided.';
+  assert.equal(readableError(m), 'Buffer rejected the post: Field "mode" of required type "ShareMode!" was not provided.');
+  assert.equal(readableError('Unauthorized'), 'Unauthorized');
+});
+
+test('a Buffer draft still sends a mode', async () => {
+  const calls: Record<string, unknown>[] = [];
+  const old = globalThis.fetch; process.env.BUFFER_API_KEY = 'test-key-123456';
+  globalThis.fetch = (async (_u: string, init: RequestInit) => { calls.push(JSON.parse(String(init.body)).variables.input); return new Response(JSON.stringify({ data: { createPost: { post: { id: 'p1' } } } }), { status: 200 }); }) as typeof fetch;
+  try {
+    const { createPost } = await import('../lib/buffer.ts');
+    const r = await createPost({ channelId: 'c', text: 't', draft: true, dueAt: null, assets: [], metadata: {} });
+    assert.ok(r.ok);
+    assert.equal(calls[0].mode, 'addToQueue'); assert.equal(calls[0].saveToDraft, true); assert.equal(calls[0].dueAt, undefined);
+  } finally { globalThis.fetch = old; delete process.env.BUFFER_API_KEY; }
+});
