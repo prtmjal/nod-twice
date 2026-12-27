@@ -56,3 +56,12 @@ test('the report says what needs the founder first, and how to stop a post', () 
   assert.match(body.split('\n')[0], /R1230 goes live Wed, Dec 30, 6:00 AM IST unless you stop it/);
   assert.match(body, /comment `stop R1230`/);
 });
+
+test('Reddit listings keep recent, open, safe-for-work posts only', async () => {
+  const { parseListing } = await import('../lib/reddit.ts');
+  const now = 1_800_000_000;
+  const post = (o: Record<string, unknown>) => ({ kind: 't3', data: { permalink: '/r/LongDistance/comments/abc/games_for_a_call', subreddit: 'LongDistance', title: 'Games for a call?', selftext: 'Ideas?', created_utc: now - 3600, num_comments: 2, ...o } });
+  const got = parseListing({ data: { children: [post({}), post({ over_18: true }), post({ locked: true }), post({ created_utc: now - 20 * 86400 }), { kind: 't1', data: {} }] } }, now);
+  assert.equal(got.length, 1);
+  assert.equal(got[0].url, 'https://www.reddit.com/r/LongDistance/comments/abc/games_for_a_call/');
+});
