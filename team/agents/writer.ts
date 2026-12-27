@@ -19,7 +19,7 @@ const SCHEMA = obj({
   blogSlug: str('The slug of the one blog post this pin should link to, from the list given.'),
 });
 
-export async function writeScript(format: FormatId, day: string, state: TeamState, feedback?: string[]): Promise<Script> {
+export async function writeScript(format: FormatId, day: string, state: TeamState, feedback?: string[], previous?: Script): Promise<Script> {
   const f = FORMATS.find(x => x.id === format)!;
   const cards = publicCards();
   const pool = format === 'more-likely' ? cards.filter(c => c.type === 'Likely') : cards.filter(c => c.type !== 'Likely');
@@ -45,7 +45,8 @@ ${posts.map(p => `- ${p.slug}: ${p.title}`).join('\n')}
 Hashtags that fit the account: ${HASHTAGS.join(', ')}.
 
 What works right now for couples accounts: a hook that dares the viewer ("no both allowed", "send it to them, no context", "bet you can't get 5 out of 6"), one short line per screen, and a caption that asks for the send. The video must make sense with the sound off.
-${feedback?.length ? `\nThe critic sent the last draft back. Fix every point:\n${feedback.map(p => `- ${p}`).join('\n')}` : ''}`;
+${previous ? `\nThe critic sent this draft back:\n${JSON.stringify(previous, null, 2)}\n\nRevise it rather than starting over: keep what works and fix every point the critic raised.` : ''}
+${feedback?.length ? `\nThe critic's notes. Fix every point:\n${feedback.map(p => `- ${p}`).join('\n')}` : ''}`;
   const s = await askJson<Omit<Script, 'format'>>({ system: BRAND, prompt, schema: SCHEMA, effort: 'medium' });
   return { format, ...s, hashtags: s.hashtags.map(h => h.replace(/^#/, '')).slice(0, 8) };
 }

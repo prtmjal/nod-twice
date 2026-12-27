@@ -20,6 +20,9 @@ export const autoPost = () => (process.env.AUTO_POST || '').toLowerCase() === 'o
 /** The critic's pass mark, out of 10. */
 export const PASS_SCORE = 7;
 
+/** When the critic rejects both drafts, the writer revises the better one with the critic's notes, up to this many times, until one passes. */
+export const REWRITES = 4;
+
 export type FormatId = 'this-or-that' | 'more-likely' | 'closer-series' | 'know-your-partner' | 'game-card';
 
 export const FORMATS: { id: FormatId; name: string; brief: string }[] = [
