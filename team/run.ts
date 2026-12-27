@@ -1,7 +1,7 @@
 // The Nod Twice team. `tsx run.ts daily` runs the whole morning; `tsx run.ts stop` handles a stop
 // comment. `tsx run.ts daily --dry` makes everything locally and sends nothing to Buffer or GitHub.
 import { join } from 'node:path';
-import { REWRITES, WEEKLY, type FormatId } from './config.ts';
+import { REDDIT_SCOUT, REWRITES, WEEKLY, type FormatId } from './config.ts';
 import { formatFor } from './lib/plan.ts';
 import { callsUsed, claudeConfigured } from './lib/claude.ts';
 import { loadState, saveState, type TeamState } from './lib/state.ts';
@@ -80,8 +80,10 @@ async function daily() {
       }
     } catch (e) { report.errors.push(`Today's post: ${msg(e)}`); }
 
-    try { report.threads = await findThreads(state); state.seenThreads.push(...report.threads.map(t => t.url)); }
-    catch (e) { report.errors.push(`Reddit scout: ${msg(e)}`); }
+    if (REDDIT_SCOUT) {
+      try { report.threads = await findThreads(state); state.seenThreads.push(...report.threads.map(t => t.url)); }
+      catch (e) { report.errors.push(`Reddit scout: ${msg(e)}`); }
+    }
     if (dow === WEEKLY.creators) { try { report.creators = await findCreators(); } catch (e) { report.errors.push(`Creator scout: ${msg(e)}`); } }
     if (dow === WEEKLY.seo) { try { report.seo = await writeWeeklyPost(day); } catch (e) { report.errors.push(`SEO writer: ${msg(e)}`); } }
     if (dow === WEEKLY.analyst) { try { report.week = await weekly(state); } catch (e) { report.errors.push(`Analyst: ${msg(e)}`); } }
