@@ -57,6 +57,15 @@ test('the report says what needs the founder first, and how to stop a post', () 
   assert.match(body, /comment `stop R1230`/);
 });
 
+test('Reddit listings keep recent, open, safe-for-work posts only', async () => {
+  const { parseListing } = await import('../lib/reddit.ts');
+  const now = 1_800_000_000;
+  const post = (o: Record<string, unknown>) => ({ kind: 't3', data: { permalink: '/r/LongDistance/comments/abc/games_for_a_call', subreddit: 'LongDistance', title: 'Games for a call?', selftext: 'Ideas?', created_utc: now - 3600, num_comments: 2, ...o } });
+  const got = parseListing({ data: { children: [post({}), post({ over_18: true }), post({ locked: true }), post({ created_utc: now - 20 * 86400 }), { kind: 't1', data: {} }] } }, now);
+  assert.equal(got.length, 1);
+  assert.equal(got[0].url, 'https://www.reddit.com/r/LongDistance/comments/abc/games_for_a_call/');
+});
+
 test('the report says how many rewrites a script took, or how many failed', () => {
   const base: DayReport = { day: '2026-12-28', post: null, checks: [], engineerIssue: null, threads: [], creators: [], seo: null, week: null, calls: 12, errors: [] };
   const passed = renderReport({ ...base, post: { code: 'R1230', format: 'this-or-that', hook: 'Guess their 5 picks', score: 8, mode: 'draft', dueAt: '2026-12-30T00:30:00.000Z', notes: [], criticNotes: [], rounds: 2 } });

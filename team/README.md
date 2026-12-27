@@ -11,7 +11,7 @@ Nothing here is deployed with the game: `team/` is left out of the Docker image.
 | Critic | `agents/critic.ts` | Daily | Runs the content rules (`lib/rules.ts`, the same as the game's), then scores each script out of 10; under 7 gets one rewrite, then is dropped. Looks at three frames of the finished video | Alone |
 | Video editor | `agents/editor.ts`, `video/` | Daily | Renders a 9:16 Reel with original music made in code (`video/music.ts`), and a Pinterest pin | Alone |
 | Publisher | `agents/publisher.ts` | Daily | Uploads to Buffer. With `AUTO_POST` off it saves drafts only. With it on, it schedules posts two days ahead at 00:30 UTC (6 AM IST, 7:30 PM New York) | Live posting waits for the founder's yes |
-| Scout | `agents/scout.ts` | Daily; creators on Wednesdays | Finds Reddit threads asking for couples games and drafts a reply for each; finds small couple creators and drafts a note | The founder sends them himself |
+| Scout | `agents/scout.ts` | Daily; creators on Wednesdays | Reads recent Reddit threads asking for couples games and drafts a reply for each; finds small couple creators and drafts a note | The founder sends them himself |
 | SEO writer | `agents/seo.ts` | Mondays | Writes a blog post for the next phrase in `SEO_QUEUE`, runs the site's blog tests, opens a PR | The merge is the founder's |
 | Analyst | `agents/analyst.ts` | Sundays | Game totals from `/api/stats`, Pass sales from Gumroad, posts made; adjusts format weights | Alone |
 | Lead | `agents/lead.ts` | Daily | Writes the report issue: what goes out and when, how to stop it, site status, drafts to send | Alone |
@@ -29,6 +29,7 @@ Secrets (Settings, Secrets and variables, Actions):
 - `BUFFER_API_KEY`: from a Buffer account just for Nod Twice, with Instagram, YouTube and Pinterest connected.
 - `STATS_TOKEN`: the same value as on Railway, for the Sunday numbers.
 - `GUMROAD_ACCESS_TOKEN` (optional): for Pass sales in the Sunday numbers.
+- `REDDIT_CLIENT_ID` and `REDDIT_CLIENT_SECRET` (optional): from a free "script" app at reddit.com/prefs/apps. The scout reads Reddit directly, since Claude's web search can't open it. Without these it tries Reddit's public pages, which Reddit may refuse from GitHub's servers.
 
 Variables:
 
