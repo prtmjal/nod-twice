@@ -10,7 +10,7 @@ Nothing here is deployed with the game: `team/` is left out of the Docker image.
 | Script writer | `agents/writer.ts` | Daily | Writes two Reel scripts in the day's format from real Level 1-3 cards | Alone |
 | Critic | `agents/critic.ts` | Daily | Runs the content rules (`lib/rules.ts`, the same as the game's), then scores each script out of 10; under 7 gets one rewrite, then is dropped. Looks at three frames of the finished video | Alone |
 | Video editor | `agents/editor.ts`, `video/` | Daily | Renders a 9:16 Reel with original music made in code (`video/music.ts`), and a Pinterest pin | Alone |
-| Publisher | `agents/publisher.ts` | Daily | Uploads to Buffer and schedules posts two days ahead at 00:30 UTC (6 AM IST, 7:30 PM New York). With `AUTO_POST` set to `off` it saves drafts only | On since the founder's yes on Dec 27, 2026 |
+| Publisher | `agents/publisher.ts` | Daily | Uploads to Buffer and schedules posts two days ahead at 02:00 UTC (9 PM New York and 6 PM Los Angeles the evening before, 7:30 AM IST). With `AUTO_POST` set to `off` it saves drafts only | On since the founder's yes on Dec 27, 2026 |
 | Scout | `agents/scout.ts` | Creators on Wednesdays | Finds small couple creators and drafts a note. Its Reddit search is off (`REDDIT_SCOUT` in `config.ts`): Reddit blocks GitHub's servers and stopped giving out new API keys on Oct 31, 2026 | The founder sends them himself |
 | SEO writer | `agents/seo.ts` | Mondays | Writes a blog post for the next phrase in `SEO_QUEUE`, runs the site's blog tests, opens a PR | The merge is the founder's |
 | Analyst | `agents/analyst.ts` | Sundays | Game totals from `/api/stats`, Pass sales from Gumroad, posts made; adjusts format weights | Alone |
