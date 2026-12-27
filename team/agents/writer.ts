@@ -9,7 +9,7 @@ import { BRAND } from './brand.ts';
 
 const SCHEMA = obj({
   hook: str('The first screen, on screen from the first frame. 70 characters or fewer.'),
-  slides: arr(str('One question or prompt per screen, 110 characters or fewer.')),
+  slides: arr(str('One question or prompt per screen, 110 characters or fewer. No number in front: the video adds "1 of 5" itself.')),
   endCard: str('Last screen, one line naming the game, such as "Play it on two phones: nodtwice.com".'),
   caption: str('Instagram and YouTube caption, 2 to 4 short lines, asking people to send it to their partner.'),
   hashtags: arr(str('A hashtag without the # sign.')),
@@ -48,5 +48,9 @@ What works right now for couples accounts: a hook that dares the viewer ("no bot
 ${previous ? `\nThe critic sent this draft back:\n${JSON.stringify(previous, null, 2)}\n\nRevise it rather than starting over: keep what works and fix every point the critic raised.` : ''}
 ${feedback?.length ? `\nThe critic's notes. Fix every point:\n${feedback.map(p => `- ${p}`).join('\n')}` : ''}`;
   const s = await askJson<Omit<Script, 'format'>>({ system: BRAND, prompt, schema: SCHEMA, effort: 'medium' });
-  return { format, ...s, hashtags: s.hashtags.map(h => h.replace(/^#/, '')).slice(0, 8) };
+  return { format, ...s, slides: s.slides.map(stripNumber), hashtags: s.hashtags.map(h => h.replace(/^#/, '')).slice(0, 8) };
 }
+
+/** Takes off a number the writer put in front of a screen ("2.", "#3", "(4)", "5)", "Q2:"), since the video
+ * labels each screen "2 of 5" itself and two counts that disagree look like a mistake. */
+export const stripNumber = (t: string) => t.replace(/^\s*(?:Q\s*\d{1,2}\s*[.):\-\u2013\u2014]?|#\d{1,2}|\(\d{1,2}\)|\d{1,2}\s*[.):\-\u2013\u2014])\s+(?=\S)/i, '').trim();
