@@ -19,12 +19,49 @@
    "dueAt": null,
    "status": "dropped",
    "score": 7
+  },
+  {
+   "code": "R1229",
+   "date": "2026-12-27",
+   "format": "this-or-that",
+   "hook": "Guess your partner's 5 picks. No both allowed.",
+   "buffer": {},
+   "dueAt": null,
+   "status": "not-sent",
+   "score": 7
   }
  ],
- "recentLines": [],
- "series": {},
+ "recentLines": [
+  {
+   "date": "2026-12-27",
+   "text": "Guess your partner's 5 picks. No both allowed."
+  },
+  {
+   "date": "2026-12-27",
+   "text": "Scream songs in the car, or slow dance in the kitchen?"
+  },
+  {
+   "date": "2026-12-27",
+   "text": "Steal the blanket, or steal the last fry?"
+  },
+  {
+   "date": "2026-12-27",
+   "text": "Relive our first date, or skip ahead to our next big trip?"
+  },
+  {
+   "date": "2026-12-27",
+   "text": "Plan the dream trip hour by hour, or just get on the plane?"
+  },
+  {
+   "date": "2026-12-27",
+   "text": "Say \"I like you\" with a long text, or a surprise snack?"
+  }
+ ],
+ "series": {
+  "this-or-that": 1
+ },
  "weights": {
-  "this-or-that": 0.95,
+  "this-or-that": 1,
   "more-likely": 1,
   "closer-series": 1,
   "know-your-partner": 1,
