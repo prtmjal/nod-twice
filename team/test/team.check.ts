@@ -56,3 +56,11 @@ test('the report says what needs the founder first, and how to stop a post', () 
   assert.match(body.split('\n')[0], /R1230 goes live Wed, Dec 30, 6:00 AM IST unless you stop it/);
   assert.match(body, /comment `stop R1230`/);
 });
+
+test('the report says how many rewrites a script took, or how many failed', () => {
+  const base: DayReport = { day: '2026-12-28', post: null, checks: [], engineerIssue: null, threads: [], creators: [], seo: null, week: null, calls: 12, errors: [] };
+  const passed = renderReport({ ...base, post: { code: 'R1230', format: 'this-or-that', hook: 'Guess their 5 picks', score: 8, mode: 'draft', dueAt: '2026-12-30T00:30:00.000Z', notes: [], criticNotes: [], rounds: 2 } });
+  assert.match(passed.body, /passed after 2 rewrites from its notes/);
+  const dropped = renderReport({ ...base, post: { code: 'R1230', format: 'this-or-that', hook: '', score: 0, mode: 'dropped', dueAt: null, notes: [], criticNotes: ['Hook is generic'], rounds: 4 } });
+  assert.match(dropped.body, /both drafts and 4 rewrites made from its notes/);
+});
