@@ -14,8 +14,9 @@ export const POST_TIME_UTC = '00:30';
 /** Days between the run that makes a post and the day it goes live. Two days gives the founder at least 36 hours to stop it. */
 export const LEAD_DAYS = 2;
 
-/** Posting is off until the founder says yes. Set the AUTO_POST repo variable to "on" to let posts the critic passed go live. */
-export const autoPost = () => (process.env.AUTO_POST || '').toLowerCase() === 'on';
+/** Posting is on: the founder said yes to posts going out by themselves on Dec 27, 2026. Set the AUTO_POST repo
+ * variable to "off" to go back to Buffer drafts only. */
+export const autoPost = () => (process.env.AUTO_POST || 'on').trim().toLowerCase() !== 'off';
 
 /** The critic's pass mark, out of 10. */
 export const PASS_SCORE = 7;

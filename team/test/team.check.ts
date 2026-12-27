@@ -100,3 +100,24 @@ test('a Buffer draft still sends a mode', async () => {
     assert.equal(calls[0].mode, 'addToQueue'); assert.equal(calls[0].saveToDraft, true); assert.equal(calls[0].dueAt, undefined);
   } finally { globalThis.fetch = old; delete process.env.BUFFER_API_KEY; }
 });
+
+test('posting is on unless AUTO_POST is off', async () => {
+  const { autoPost } = await import('../config.ts');
+  const old = process.env.AUTO_POST;
+  try {
+    delete process.env.AUTO_POST; assert.equal(autoPost(), true);
+    process.env.AUTO_POST = ''; assert.equal(autoPost(), true);
+    process.env.AUTO_POST = 'off'; assert.equal(autoPost(), false);
+    process.env.AUTO_POST = ' OFF '; assert.equal(autoPost(), false);
+  } finally { if (old === undefined) delete process.env.AUTO_POST; else process.env.AUTO_POST = old; }
+});
+
+test('the pin board is picked by name, then the first one', async () => {
+  const { pickBoard } = await import('../lib/buffer.ts');
+  const boards = [{ serviceId: '1', name: 'Recipes' }, { serviceId: '2', name: 'Date night ideas' }, { serviceId: '3', name: 'Nod Twice' }];
+  assert.equal(pickBoard(boards)?.serviceId, '3');
+  assert.equal(pickBoard(boards.slice(0, 2))?.serviceId, '2');
+  assert.equal(pickBoard(boards.slice(0, 1))?.serviceId, '1');
+  assert.equal(pickBoard([]), null);
+  assert.equal(pickBoard(boards, '9')?.serviceId, '9');
+});

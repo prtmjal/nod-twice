@@ -116,6 +116,24 @@ export async function createPost(input: {
   return p?.post?.id ? { ok: true, data: { id: p.post.id } } : { ok: false, error: p?.message ?? 'Buffer did not create the post' };
 }
 
+export interface Board { serviceId: string; name: string }
+
+/** The Pinterest boards of the connected Pinterest account, read from the channel's own settings in Buffer. */
+export async function pinterestBoards(organizationId: string, channelId: string): Promise<Result<Board[]>> {
+  const res = await graphql<{ channels: { id: string; metadata?: { boards?: Board[] } | null }[] }>(
+    `query Boards($input: ChannelsInput!) { channels(input: $input) { id metadata { __typename ... on PinterestMetadata { boards { serviceId name } } } } }`,
+    { input: { organizationId } });
+  if (!res.ok) return res;
+  const boards = res.data.channels?.find(c => c.id === channelId)?.metadata?.boards ?? [];
+  return { ok: true, data: boards.filter(b => b?.serviceId) };
+}
+
+/** PINTEREST_BOARD_ID if it's set, else a board named for the game or for couples, else the first board. */
+export function pickBoard(boards: Board[], wanted?: string): Board | null {
+  if (wanted) return boards.find(b => b.serviceId === wanted) ?? { serviceId: wanted, name: wanted };
+  return boards.find(b => /nod\s*twice/i.test(b.name)) ?? boards.find(b => /couple|date\s*night|relationship/i.test(b.name)) ?? boards[0] ?? null;
+}
+
 /** Removes a queued or draft post, so it never goes out. */
 export async function deletePost(id: string): Promise<Result<true>> {
   const res = await graphql<{ deletePost: { __typename?: string; message?: string } }>(

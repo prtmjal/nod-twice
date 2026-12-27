@@ -1,7 +1,7 @@
 // Publisher: puts the approved Reel on Instagram and YouTube and the pin on Pinterest through Buffer.
-// Until the founder turns AUTO_POST on, everything is saved as a Buffer draft and nothing is published.
+// Posts the critic passed are scheduled to go live; with the AUTO_POST variable set to "off" they are saved as drafts.
 import { LEAD_DAYS, POST_TIME_UTC, SITE, autoPost } from '../config.ts';
-import { bufferConfigured, channelFor, createPost, loadChannels, uploadFile } from '../lib/buffer.ts';
+import { bufferConfigured, channelFor, createPost, loadChannels, pickBoard, pinterestBoards, uploadFile } from '../lib/buffer.ts';
 import type { Script } from '../lib/rules.ts';
 import type { Rendered } from './editor.ts';
 
@@ -39,7 +39,16 @@ export async function publish(s: Script, r: Rendered, day: string): Promise<Publ
       } else notes.push('No YouTube channel in Buffer.');
     }
   }
-  const board = process.env.PINTEREST_BOARD_ID?.trim();
+  let board: string | null = null;
+  if (pin) {
+    const wanted = process.env.PINTEREST_BOARD_ID?.trim() || undefined;
+    const boards = wanted ? { ok: true as const, data: [] } : await pinterestBoards(organizationId, pin.id);
+    if (!boards.ok) notes.push(`Pinterest boards: ${boards.error}`);
+    else {
+      const b = pickBoard(boards.data, wanted);
+      if (b) { board = b.serviceId; if (!wanted) notes.push(`Pin goes to the Pinterest board "${b.name}".`); }
+    }
+  }
   if (pin && board) {
     const img = await uploadFile(r.pin, organizationId);
     if (!img.ok) notes.push(`Pin upload: ${img.error}`);
@@ -48,6 +57,6 @@ export async function publish(s: Script, r: Rendered, day: string): Promise<Publ
       const p = await createPost({ channelId: pin.id, text: s.pinDescription, draft: !live, dueAt, assets: [{ image: { id: img.data.id, metadata: { altText: s.pinTitle } } }], metadata: { pinterest: { boardServiceId: board, title: s.pinTitle, url: link } } });
       p.ok ? (out.pinterest = p.data.id) : notes.push(`Pinterest: ${p.error}`);
     }
-  } else if (pin) notes.push('Pinterest is connected, but PINTEREST_BOARD_ID is not set, so no pin was made.');
+  } else if (pin && !notes.some(n => n.startsWith('Pinterest boards:'))) notes.push('Pinterest is connected, but it has no boards yet, so no pin was made. Make one board on Pinterest and the next run uses it.');
   return { buffer: out, dueAt, mode: Object.keys(out).length ? (live ? 'scheduled' : 'draft') : 'not-sent', notes };
 }
