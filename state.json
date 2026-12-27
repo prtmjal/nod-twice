@@ -1,0 +1,25 @@
+{
+ "posts": [
+  {
+   "code": "R1229",
+   "date": "2026-12-27",
+   "format": "this-or-that",
+   "hook": "",
+   "buffer": {},
+   "dueAt": null,
+   "status": "dropped",
+   "score": 0
+  }
+ ],
+ "recentLines": [],
+ "series": {},
+ "weights": {
+  "this-or-that": 0.95,
+  "more-likely": 1,
+  "closer-series": 1,
+  "know-your-partner": 1,
+  "game-card": 1
+ },
+ "seenThreads": [],
+ "lastReport": "2026-12-27"
+}
