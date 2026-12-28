@@ -16,3 +16,10 @@ export function blogPosts(): Post[] {
     return [{ slug: f.replace(/\.md$/, ''), title: get('title'), description: get('description') }];
   });
 }
+
+/** Posts must link to the game as /play, the site's own page for it. Turns any full link to the game
+ *  (https://play.nodtwice.com, with or without a path) into that, so the site's blog tests pass. */
+export function gameLinks(body: string, play = 'https://play.nodtwice.com'): string {
+  const host = play.replace(/^https?:\/\//, '').replace(/\/+$/, '').replace(/[.]/g, '\\.');
+  return body.replace(new RegExp(`\\]\\(https?://(?:www\\.)?${host}(?:/[^)\\s]*)?\\)`, 'gi'), '](/play)');
+}
