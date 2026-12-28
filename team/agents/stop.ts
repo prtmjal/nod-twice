@@ -13,7 +13,8 @@ export async function handleStop(): Promise<void> {
   const state = await loadState();
   const lines: string[] = [];
   for (const code of codes) {
-    const post = state.posts.find(p => p.code === code);
+    // The newest post with that code: the one the report the founder is reading is about.
+    const post = [...state.posts].reverse().find(p => p.code === code && p.status !== 'dropped');
     if (!post) { lines.push(`${code}: I couldn't find a post with that code.`); continue; }
     if (post.status === 'stopped') { lines.push(`${code}: already stopped.`); continue; }
     const failed: string[] = [];
