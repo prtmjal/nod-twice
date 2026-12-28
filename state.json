@@ -68,6 +68,18 @@
    "dueAt": "2026-12-30T02:00:00.000Z",
    "status": "scheduled",
    "score": 7
+  },
+  {
+   "code": "R1230",
+   "date": "2026-12-28",
+   "format": "game-card",
+   "hook": "Tease your partner about how they flirt. But make it flirty.",
+   "buffer": {
+    "instagram": "6b3252220ccd8b28dfb7597b"
+   },
+   "dueAt": "2026-12-30T02:00:00.000Z",
+   "status": "scheduled",
+   "score": 7
   }
  ],
  "recentLines": [
@@ -166,11 +178,31 @@
   {
    "date": "2026-12-28",
    "text": "So which one are you giving up? Don't tell me. Let me guess."
+  },
+  {
+   "date": "2026-12-28",
+   "text": "Tease your partner about how they flirt. But make it flirty."
+  },
+  {
+   "date": "2026-12-28",
+   "text": "Tease me about the way I flirt\nin the most flirtatious way you can."
+  },
+  {
+   "date": "2026-12-28",
+   "text": "Like this: \"You flirt like you're sending a calendar invite. I accepted.\""
+  },
+  {
+   "date": "2026-12-28",
+   "text": "First one to smile goes next."
+  },
+  {
+   "date": "2026-12-28",
+   "text": "Real card, real game. Two phones, one link. Levels unlock when you both say yes. Pass is always one tap."
   }
  ],
  "series": {
   "this-or-that": 3,
-  "game-card": 1
+  "game-card": 2
  },
  "weights": {
   "this-or-that": 1,
