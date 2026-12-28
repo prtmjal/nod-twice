@@ -55,6 +55,19 @@
    "dueAt": "2026-12-29T02:00:00.000Z",
    "status": "scheduled",
    "score": 7
+  },
+  {
+   "code": "R1230",
+   "date": "2026-12-28",
+   "format": "game-card",
+   "hook": "Give up one forever: goodnight texts or shared dessert?",
+   "buffer": {
+    "instagram": "6b322026c62895d0de5a77da",
+    "youtube": "6b322027f9cc51f51ec3771d"
+   },
+   "dueAt": "2026-12-30T02:00:00.000Z",
+   "status": "scheduled",
+   "score": 7
   }
  ],
  "recentLines": [
@@ -129,10 +142,35 @@
   {
    "date": "2026-12-27",
    "text": "Hear the moment I got a crush on you, or confess yours first?"
+  },
+  {
+   "date": "2026-12-28",
+   "text": "Give up one forever: goodnight texts or shared dessert?"
+  },
+  {
+   "date": "2026-12-28",
+   "text": "No more goodnight texts from me. Or no more sharing dessert. Guess my pick."
+  },
+  {
+   "date": "2026-12-28",
+   "text": "Locked in? Look at my face. Still sure?"
+  },
+  {
+   "date": "2026-12-28",
+   "text": "I'm giving up the texts. You'll get handwritten goodnights, with cake crumbs."
+  },
+  {
+   "date": "2026-12-28",
+   "text": "Your turn. You pick, I'll guess. If I'm wrong, you get the last bite."
+  },
+  {
+   "date": "2026-12-28",
+   "text": "So which one are you giving up? Don't tell me. Let me guess."
   }
  ],
  "series": {
-  "this-or-that": 3
+  "this-or-that": 3,
+  "game-card": 1
  },
  "weights": {
   "this-or-that": 1,
@@ -142,5 +180,5 @@
   "game-card": 1
  },
  "seenThreads": [],
- "lastReport": "2026-12-27"
+ "lastReport": "2026-12-28"
 }
