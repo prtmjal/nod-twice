@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { SEO_QUEUE, PLAY } from '../config.ts';
 import { askJson, obj, str, arr } from '../lib/claude.ts';
-import { blogPosts, ROOT } from '../lib/blog.ts';
+import { blogPosts, gameLinks, ROOT } from '../lib/blog.ts';
 import { publicCards, pickForDay } from '../lib/cards.ts';
 import { openPr } from '../lib/github.ts';
 import { checkScript } from '../lib/rules.ts';
@@ -22,20 +22,20 @@ export async function writeWeeklyPost(day: string): Promise<{ pr: string | null;
   const links = blogPosts().map(p => `- /blog/${p.slug}: ${p.title}`).join('\n');
   const r = await askJson<{ title: string; description: string; body: string; questions: string[] }>({
     system: `${BRAND}\n\nYou write the Nod Twice blog. Posts answer the search in the first two sentences, then deliver a long, useful list. They read like a kind, practical friend, not an ad. At most two short mentions of the game, near the end. British or American spelling is fine; be consistent.`,
-    prompt: `Write a blog post for the search phrase "${next.phrase}". Angle: ${next.angle}\n\nFollow the template rules:\n${template}\n\nHouse style, from an existing post:\n${example.slice(0, 5000)}\n\nYou may quote these real cards from the game:\n${cards}\n\nLink to two or three of these existing posts where they fit:\n${links}\n\nLink to the game as [start a game](${PLAY}/). Use ## headings, a 4-question FAQ at the end in the same bold-question style as the example, and 900 to 1,500 words. Return the body as Markdown without the front matter. Also return every question in the post as a list, so they can be checked.`,
+    prompt: `Write a blog post for the search phrase "${next.phrase}". Angle: ${next.angle}\n\nFollow the template rules:\n${template}\n\nHouse style, from an existing post:\n${example.slice(0, 5000)}\n\nYou may quote these real cards from the game:\n${cards}\n\nLink to two or three of these existing posts where they fit:\n${links}\n\nLink to the game as [start a game](/play), exactly that address. Use ## headings, a 4-question FAQ at the end in the same bold-question style as the example, and 900 to 1,500 words. Return the body as Markdown without the front matter. Also return every question in the post as a list, so they can be checked.`,
     schema: obj({ title: str('10 to 70 characters, includes the phrase'), description: str('50 to 170 characters'), body: str(), questions: arr(str()) }),
     effort: 'high', maxTokens: 24000,
   });
   const problems = checkScript({ format: 'blog', hook: r.title, slides: r.questions.slice(0, 10).map(q => q.slice(0, 110)), endCard: '', caption: 'send', hashtags: [], youtubeTitle: '', pinTitle: r.title, pinDescription: r.description, blogSlug: '' }, [], [])
     .filter(p => !/screens|hook was used/.test(p));
   if (problems.length) return { pr: null, note: `This week's post failed the content rules, so no PR: ${problems.slice(0, 3).join(' ')}` };
-  const md = `---\ntitle: ${r.title.replace(/\n/g, ' ')}\ndescription: ${r.description.replace(/\n/g, ' ')}\ndate: ${day}\n---\n\n${r.body.trim()}\n`;
+  const md = `---\ntitle: ${r.title.replace(/\n/g, ' ')}\ndescription: ${r.description.replace(/\n/g, ' ')}\ndate: ${day}\n---\n\n${gameLinks(r.body, PLAY).trim()}\n`;
   // Run the site's own blog tests against the new post before opening the PR.
   const work = mkdtempSync(join(tmpdir(), 'seo-'));
   const target = join(ROOT, 'blog', `${next.slug}.md`);
   writeFileSync(target, md);
   try {
-    execFileSync('npx', ['vitest', 'run', 'tests/site.test.ts'], { cwd: ROOT, stdio: 'pipe' });
+    execFileSync('npx', ['vitest', 'run', 'tests/site.test.ts', '--reporter=default'], { cwd: ROOT, stdio: 'pipe' });
   } catch (e) {
     copyFileSync(target, join(work, 'failed.md'));
     rmSync(target);

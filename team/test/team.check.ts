@@ -121,3 +121,11 @@ test('the pin board is picked by name, then the first one', async () => {
   assert.equal(pickBoard([]), null);
   assert.equal(pickBoard(boards, '9')?.serviceId, '9');
 });
+
+test('blog posts link to the game as /play', async () => {
+  const { gameLinks } = await import('../lib/blog.ts');
+  assert.equal(gameLinks('[start a game](https://play.nodtwice.com/) and [again](https://play.nodtwice.com)'), '[start a game](/play) and [again](/play)');
+  assert.equal(gameLinks('[go](https://play.nodtwice.com/room?x=1)'), '[go](/play)');
+  assert.equal(gameLinks('[blog](/blog/a) and [home](https://www.nodtwice.com/)'), '[blog](/blog/a) and [home](https://www.nodtwice.com/)');
+  assert.equal(gameLinks('[start](/play)'), '[start](/play)');
+});
