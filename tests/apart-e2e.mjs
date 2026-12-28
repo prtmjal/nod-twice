@@ -27,7 +27,7 @@ try {
   const [A, B] = await Promise.all([1, 2].map(async () => (await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-GB', timezoneId: 'Europe/London' })).newPage()));
   for (const [n, p] of [['A', A], ['B', B]]) p.on('pageerror', e => errors.push(`${n}: ${e.message}`));
   const click = (p, name) => p.getByRole('button', { name, exact: false }).first().click();
-  for (const p of [A, B]) { await p.goto(PLAY); await p.check('#adult'); await click(p, 'let’s go'); await click(p, 'Skip'); }
+  for (const p of [A, B]) { await p.goto(PLAY); await p.check('#adult'); await click(p, 'let’s go'); }
   await A.fill('#name', 'Asha'); await click(A, 'Start a room');
   await A.waitForSelector('.codebig'); const code = (await A.textContent('.codebig')).trim();
   await click(B, 'I have a code'); await B.fill('#name', 'Sam'); await B.fill('#code', code); await click(B, 'Join room');

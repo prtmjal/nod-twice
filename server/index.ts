@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { Server, type Socket } from 'socket.io';
 import { Room, mergeProgress, sanitizeProgress } from './game';
 import { newsConfig, subscribe, validEmail } from './news';
-import { STATS_PAGE, Stats } from './stats';
+import { STATS_PAGE, Stats, isPersonOpening } from './stats';
 import { canonicalFromEnv, fillPage, hostsFromEnv, robots, route, sitemap } from './hosts';
 import { KIT, RETAILERS, affiliateUrl, plainUrl, type KitId } from '../shared/shop';
 import { claim, createCheckout, hasPass, priceFor, priceLabel, redeem, RedeemError, storeConfig, validPasses } from './store';
@@ -347,8 +347,9 @@ if (existsSync(path.join(dist, 'index.html'))) {
     setHeaders: (res, file) => { if (file.includes(`${path.sep}assets${path.sep}`)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable'); },
   }));
   app.get('*', (req, res) => {
-    // The team's morning site check (team/agents/engineer.ts) is left out of the visit totals.
-    const count = (e: 'play' | 'landing' | 'blog') => { if (!String(req.get('user-agent') || '').startsWith('NodTwiceTeam/')) stats.count(e); };
+    // Only people opening a page count: not the team's morning site check (team/agents/engineer.ts), link previews,
+    // crawlers, or the game's own offline cache fetching the page in the background (see isPersonOpening).
+    const count = (e: 'play' | 'landing' | 'blog') => { if (isPersonOpening(req.method, req.headers)) stats.count(e); };
     const r = route(hosts, req.get('host') || '', req.path, req.url.slice(req.path.length), canon);
     if ('redirect' in r) return res.redirect(r.permanent ? 301 : 302, r.redirect);
     if (r.serve === 'play') {
