@@ -69,7 +69,6 @@ export default function App() {
   const theme = useTheme(view, myVibe, pref);
   const [floaters, setFloaters] = useState<{ id: number; r: string; x: number }[]>([]);
   const [toast, showToast] = useToast();
-  const [intro, setIntro] = useState(!introSeen());
   const [touchAt, setTouchAt] = useState(0);
   const fid = useRef(0);
 
@@ -99,7 +98,6 @@ export default function App() {
 
   let screen: JSX.Element;
   if (!age) screen = <AgeGate onYes={() => { store.set(keys.age, AGE_OK); setAge(true); }} mode={theme.mode} hue={theme.cardHue} />;
-  else if (intro && !saved) screen = <Intro onDone={() => setIntro(false)} />;
   else if (!saved || !view) screen = <Start reconnecting={!!saved && status !== 'online'} mode={theme.mode} hue={theme.cardHue} />;
   else screen = <Room view={view} theme={theme} myVibe={myVibe} pickVibe={pickVibe} pref={pref}
     setPref={p => { setPref(p); store.set(keys.mode, p); }} react={r => { net.react(r); addFloat(r); cue('tap'); }} toast={showToast} online={status === 'online'} />;
@@ -109,7 +107,7 @@ export default function App() {
       <MotionConfig reducedMotion="user">
         <InAppBanner />
         {screen}
-        {pendingBackup && age && !(intro && !saved) && <RestoreDialog code={pendingBackup} done={msg => { setPendingBackup(null); if (msg) showToast(msg); }} />}
+        {pendingBackup && age && <RestoreDialog code={pendingBackup} done={msg => { setPendingBackup(null); if (msg) showToast(msg); }} />}
         <Floaters items={floaters} />
         {touchAt > 0 && <TouchPulse key={touchAt} name={view ? view.names[view.me === 0 ? 1 : 0] : ''} />}
         <AnimatePresence>{toast && <m.div className="toast" role="status" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>{toast}</m.div>}</AnimatePresence>
@@ -204,6 +202,7 @@ function Start({ reconnecting, mode, hue }: { reconnecting: boolean; mode: Mode;
   const [code, setCode] = useState(inviteCode || '');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [how, setHow] = useState(false);
   const go = async (fn: () => Promise<unknown>) => {
     setErr(''); setBusy(true); store.set(keys.name, name.trim());
     try { await fn(); if (invite) history.replaceState(null, '', location.pathname); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
@@ -215,10 +214,11 @@ function Start({ reconnecting, mode, hue }: { reconnecting: boolean; mode: Mode;
       <HeroFan mode={mode} hue={hue} />
       <div className="stack">
         <h2>{joining ? (invite ? 'You’ve been invited' : 'Join your partner') : 'Start tonight together'}</h2>
-        <p className="muted">{joining ? 'Enter your name to join their room.' : 'One of you starts a room. The other joins with the code or the link.'}</p>
+        <p className="muted">{joining ? 'Add your name if you like, then join their room.' : 'One of you starts a room. The other joins with the code or the link.'}</p>
+        {!joining && <button className="linkbtn" style={{ alignSelf: 'flex-start' }} onClick={() => setHow(true)}>How it works</button>}
       </div>
       <div className="stack">
-        <label className="field">Your name or nickname
+        <label className="field">Your name or nickname (optional)
           <input id="name" type="text" maxLength={20} autoComplete="nickname" placeholder="What should your partner see?" value={name} onChange={e => setName(e.target.value)} />
         </label>
         {joining && !invite && <label className="field">Room code
@@ -228,10 +228,11 @@ function Start({ reconnecting, mode, hue }: { reconnecting: boolean; mode: Mode;
       </div>
       <div className="bottom">
         {joining
-          ? <button className="btn" disabled={busy || !name.trim() || code.length < 6} onClick={() => go(() => net.join(code, name.trim(), inviteSecret || undefined))}>{busy ? 'Joining…' : 'Join room'}</button>
-          : <button className="btn" disabled={busy || !name.trim()} onClick={() => go(() => net.create(name.trim()))}>{busy ? 'Creating…' : 'Start a room'}</button>}
+          ? <button className="btn" disabled={busy || code.length < 6} onClick={() => go(() => net.join(code, name.trim(), inviteSecret || undefined))}>{busy ? 'Joining…' : 'Join room'}</button>
+          : <button className="btn" disabled={busy} onClick={() => go(() => net.create(name.trim()))}>{busy ? 'Creating…' : 'Start a room'}</button>}
         <button className="btn ghost" onClick={() => { setJoining(!joining); setErr(''); }}>{joining ? 'Start my own room instead' : 'I have a code'}</button>
       </div>
+      {how && <Intro inline onDone={() => setHow(false)} />}
     </main>
   );
 }
@@ -330,6 +331,8 @@ function Lobby({ view }: { view: View }) {
   const link = `${location.origin}/play?j=${view.code}${secret ? '.' + secret : ''}`;
   const [qr, setQr] = useState('');
   const [copied, setCopied] = useState(false);
+  const [how, setHow] = useState(false);
+  const [learned, setLearned] = useState(introSeen);
   useEffect(() => { QRCode.toDataURL(link, { margin: 0, width: 320, color: { dark: '#1b0b0e', light: '#ffffff' } }).then(setQr).catch(() => {}); }, [link]);
   const share = async () => {
     net.act({ a: 'invite' });
@@ -347,7 +350,9 @@ function Lobby({ view }: { view: View }) {
       <div className="bottom">
         <div className="center" style={{ display: 'flex', justifyContent: 'center' }}><Waiting>Waiting for your partner to join</Waiting></div>
         <button className="btn" onClick={share}><Icon d={I.share} /> {copied ? 'Link copied' : 'Send the invite link'}</button>
+        {!learned && <button className="ctrl" onClick={() => setHow(true)}>How it works, while you wait</button>}
       </div>
+      {how && <Intro inline onDone={() => { setHow(false); setLearned(true); }} />}
     </>
   );
 }

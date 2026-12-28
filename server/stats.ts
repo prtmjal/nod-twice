@@ -24,6 +24,23 @@ export const EVENTS = {
 } as const;
 export type StatEvent = keyof typeof EVENTS;
 
+/** Link-preview fetchers, crawlers, uptime monitors and scripts: they load pages but are not people. */
+const NOT_A_PERSON = /bot\b|bot\/|crawl|spider|slurp|preview|facebookexternalhit|^WhatsApp\/|Embedly|HeadlessChrome|Lighthouse|PageSpeed|uptime|monitor|curl\/|wget\/|python-|Go-http-client|node-fetch|undici|axios|okhttp|^NodTwiceTeam\//i;
+
+/** Whether a page request is a person opening the page, so visit totals aren't padded. A browser marks a real page
+ *  open with Sec-Fetch-Dest "document"; the game's own offline cache (sw.js) and prefetches send something else.
+ *  Reads only these headers in the moment; nothing from them is kept. */
+export function isPersonOpening(method: string, headers: Record<string, string | string[] | undefined>): boolean {
+  if (method !== 'GET') return false;
+  const h = (k: string) => { const v = headers[k]; return String(Array.isArray(v) ? v[0] : v || ''); };
+  const ua = h('user-agent');
+  if (!ua || NOT_A_PERSON.test(ua)) return false;
+  const dest = h('sec-fetch-dest');
+  if (dest && dest !== 'document') return false;
+  if (/prefetch|prerender/i.test(h('sec-purpose') + ' ' + h('purpose'))) return false;
+  return true;
+}
+
 type Days = Record<string, Partial<Record<StatEvent, number>>>;
 const KEEP_DAYS = 120;
 

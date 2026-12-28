@@ -1,4 +1,5 @@
-// Teaching as you play: a three-step intro shown once per phone (and from the menu), plus one-line tips that appear
+// Teaching as you play: a three-step intro that is never in the way of starting (a link on the start screen, a button
+// in the lobby until it's been seen, and in the menu), plus one-line tips that appear
 // the first time each new moment happens. No manuals, no quizzes; every tip can be dismissed for good.
 import { useState, type ReactNode } from 'react';
 import { m, AnimatePresence } from 'motion/react';

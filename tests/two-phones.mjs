@@ -45,9 +45,10 @@ const click = (p, name) => p.getByRole('button', { name, exact: false }).first()
 await A.goto(URL); await B.goto(URL);
 await shot(A, '01-welcome-dark'); await shot(B, '01-welcome-light');
 for (const p of [A, B]) { await p.check('#adult'); await click(p, 'let’s go'); }
-// How it works: A reads all three steps, B skips.
+// Straight to the start screen. A opens How it works there and reads all three steps; B goes on without it.
+await click(A, 'How it works');
 for (let i = 0; i < 2; i++) await A.getByRole('button', { name: 'Next', exact: true }).click();
-await click(A, 'Let’s play'); await click(B, 'Skip');
+await click(A, 'Got it');
 await A.fill('#name', 'Asha'); await click(A, 'Start a room');
 await A.waitForSelector('.codebig');
 const code = (await A.textContent('.codebig')).trim();
@@ -237,7 +238,7 @@ await A.getByRole('button', { name: 'Close' }).click();
 const C = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
 C.on('pageerror', e => errors.push(`C: ${e.message}`));
 await C.goto(URL + '#backup=' + encodeURIComponent(backupCode));
-await C.check('#adult'); await click(C, 'let’s go'); await click(C, 'Skip');
+await C.check('#adult'); await click(C, 'let’s go');
 await C.getByRole('button', { name: 'Restore', exact: true }).click();
 await C.getByText('Progress restored').waitFor();
 const restored = await C.evaluate(() => JSON.parse(localStorage.getItem('tad.progress')));
