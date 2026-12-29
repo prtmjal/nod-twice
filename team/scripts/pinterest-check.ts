@@ -2,18 +2,9 @@
 // Prints GitHub annotations only; changes nothing in Buffer.
 import { graphql } from '../lib/buffer.ts';
 const note = (s: string) => console.log(`::notice::${s.replace(/\n/g, ' ')}`);
-
-const fields = await graphql<{ __type: { fields: { name: string }[] } }>('query { __type(name: "Channel") { fields { name } } }');
-note(`Channel fields: ${fields.ok ? fields.data.__type?.fields.map(f => f.name).join(', ') : fields.error}`);
-const acct = await graphql<{ account: { organizations: { id: string; name?: string }[] } }>('query { account { organizations { id name } } }');
-if (!acct.ok) { note(`account: ${acct.error}`); process.exit(0); }
-const orgs = acct.data.account?.organizations ?? [];
-note(`organizations: ${orgs.map(o => `${o.name} (${o.id})`).join(' | ')}`);
-const extra = fields.ok ? ['isDisconnected', 'isLocked', 'type', 'serviceId', 'scopes', 'updatedAt', 'externalLink'].filter(f => fields.data.__type?.fields.some(x => x.name === f)) : [];
-for (const o of orgs) {
-  const ch = await graphql<{ channels: Record<string, unknown>[] }>(
-    `query C($input: ChannelsInput!) { channels(input: $input) { id name service ${extra.join(' ')} metadata { __typename ... on PinterestMetadata { boards { serviceId name } } } } }`,
-    { input: { organizationId: o.id } });
-  if (!ch.ok) { note(`${o.name} channels: ${ch.error}`); continue; }
-  for (const c of ch.data.channels ?? []) note(`${o.name}: ${JSON.stringify(c)}`);
-}
+const m = await graphql<{ __schema: { mutationType: { fields: { name: string; args: { name: string }[] }[] } } }>('query { __schema { mutationType { fields { name args { name } } } } }');
+note(`Mutations: ${m.ok ? m.data.__schema.mutationType.fields.map(f => f.name).join(', ') : m.error}`);
+const q = await graphql<{ __schema: { queryType: { fields: { name: string }[] } } }>('query { __schema { queryType { fields { name } } } }');
+note(`Queries: ${q.ok ? q.data.__schema.queryType.fields.map(f => f.name).join(', ') : q.error}`);
+const one = await graphql<{ channel: unknown }>('query C($input: ChannelInput!) { channel(input: $input) { id updatedAt metadata { __typename ... on PinterestMetadata { boards { serviceId name } } } } }', { input: { id: '6b308742ff36e1dda2f3aa56' } });
+note(`channel(): ${JSON.stringify(one)}`);
