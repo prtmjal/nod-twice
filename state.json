@@ -78,7 +78,7 @@
     "instagram": "6b3252220ccd8b28dfb7597b"
    },
    "dueAt": "2026-12-30T02:00:00.000Z",
-   "status": "scheduled",
+   "status": "stopped",
    "score": 7
   },
   {
@@ -102,7 +102,7 @@
     "instagram": "6b339a1bbb8c93633810ed88"
    },
    "dueAt": "2026-12-31T02:00:00.000Z",
-   "status": "scheduled",
+   "status": "stopped",
    "score": 7
   }
  ],
