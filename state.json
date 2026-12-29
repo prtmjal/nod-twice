@@ -80,6 +80,18 @@
    "dueAt": "2026-12-30T02:00:00.000Z",
    "status": "scheduled",
    "score": 7
+  },
+  {
+   "code": "R1231",
+   "date": "2026-12-29",
+   "format": "more-likely",
+   "hook": "On three, point at whoever says \"five minutes\" and means forty.",
+   "buffer": {
+    "instagram": "6b33457d28d8733306e655a3"
+   },
+   "dueAt": "2026-12-31T02:00:00.000Z",
+   "status": "scheduled",
+   "score": 7
   }
  ],
  "recentLines": [
@@ -198,11 +210,48 @@
   {
    "date": "2026-12-28",
    "text": "Real card, real game. Two phones, one link. Levels unlock when you both say yes. Pass is always one tap."
+  },
+  {
+   "date": "2026-12-29",
+   "text": "On three, point at whoever says \"five minutes\" and means forty."
+  },
+  {
+   "date": "2026-12-29",
+   "text": "Who's more likely to send a meme from the other end of the same couch?"
+  },
+  {
+   "date": "2026-12-29",
+   "text": "Who's more likely to say hello to the dog before the human?"
+  },
+  {
+   "date": "2026-12-29",
+   "text": "Who's more likely to get us lost while insisting they know the way?"
+  },
+  {
+   "date": "2026-12-29",
+   "text": "Who's more likely to pause the show to explain a theory that's completely wrong?"
+  },
+  {
+   "date": "2026-12-29",
+   "text": "Who's more likely to wave back at someone who wasn't waving at them?"
+  },
+  {
+   "date": "2026-12-29",
+   "text": "Who's more likely to say \"what?\" while knowing exactly what they're doing?"
+  },
+  {
+   "date": "2026-12-29",
+   "text": "Who's more likely to steal a kiss in public?"
+  },
+  {
+   "date": "2026-12-29",
+   "text": "Who's more likely to be blushing right now?"
   }
  ],
  "series": {
   "this-or-that": 3,
-  "game-card": 2
+  "game-card": 2,
+  "more-likely": 1
  },
  "weights": {
   "this-or-that": 1,
@@ -212,5 +261,5 @@
   "game-card": 1
  },
  "seenThreads": [],
- "lastReport": "2026-12-28"
+ "lastReport": "2026-12-29"
 }
