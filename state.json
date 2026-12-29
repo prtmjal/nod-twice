@@ -92,6 +92,18 @@
    "dueAt": "2026-12-31T02:00:00.000Z",
    "status": "scheduled",
    "score": 7
+  },
+  {
+   "code": "R1231",
+   "date": "2026-12-29",
+   "format": "more-likely",
+   "hook": "Who's more likely to... Point on three. No mercy. Own up if it's you.",
+   "buffer": {
+    "instagram": "6b339a1bbb8c93633810ed88"
+   },
+   "dueAt": "2026-12-31T02:00:00.000Z",
+   "status": "scheduled",
+   "score": 7
   }
  ],
  "recentLines": [
@@ -246,12 +258,48 @@
   {
    "date": "2026-12-29",
    "text": "Who's more likely to be blushing right now?"
+  },
+  {
+   "date": "2026-12-29",
+   "text": "Who's more likely to... Point on three. No mercy. Own up if it's you."
+  },
+  {
+   "date": "2026-12-29",
+   "text": "Who's more likely to rehearse a takeout order out loud before calling?"
+  },
+  {
+   "date": "2026-12-29",
+   "text": "Who's more likely to dress up just to get a reaction?"
+  },
+  {
+   "date": "2026-12-29",
+   "text": "Who's more likely to give the neighbor's cat a full backstory?"
+  },
+  {
+   "date": "2026-12-29",
+   "text": "Who's more likely to plan a holiday down to the minute?"
+  },
+  {
+   "date": "2026-12-29",
+   "text": "Who's more likely to laugh at their own joke before finishing it?"
+  },
+  {
+   "date": "2026-12-29",
+   "text": "Who's more likely to keep a promise made in passing?"
+  },
+  {
+   "date": "2026-12-29",
+   "text": "Who's more likely to lose their train of thought when the other one gets close?"
+  },
+  {
+   "date": "2026-12-29",
+   "text": "Who's more likely to lean in for a kiss before this video ends?"
   }
  ],
  "series": {
   "this-or-that": 3,
   "game-card": 2,
-  "more-likely": 1
+  "more-likely": 2
  },
  "weights": {
   "this-or-that": 1,
