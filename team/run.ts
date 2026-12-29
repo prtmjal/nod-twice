@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { REDDIT_SCOUT, REWRITES, WEEKLY, type FormatId } from './config.ts';
 import { formatFor } from './lib/plan.ts';
 import { callsUsed, claudeConfigured } from './lib/claude.ts';
-import { loadState, saveState, type TeamState } from './lib/state.ts';
+import { alreadyPosted, loadState, saveState, type TeamState } from './lib/state.ts';
 import { ROOT } from './lib/blog.ts';
 import type { Script } from './lib/rules.ts';
 import { writeScript } from './agents/writer.ts';
@@ -48,6 +48,10 @@ async function daily() {
   const day = new Date().toISOString().slice(0, 10);
   const dow = new Date().getUTCDay();
   const state = await loadState();
+  // GitHub can start the 9 AM run hours late, after a run by hand already made today's post. One post a day:
+  // if today's post is already queued or saved as a draft, this run does nothing.
+  const done = alreadyPosted(state, day);
+  if (done) { console.log(`Today's post ${done.code} is already ${done.status}, so this run stops here.`); return; }
   const report: DayReport = { day, post: null, checks: [], engineerIssue: null, threads: [], creators: [], seo: null, week: null, calls: 0, errors: [] };
 
   // Engineer first: if the site is down, the report says so before anything else.

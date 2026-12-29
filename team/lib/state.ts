@@ -69,3 +69,8 @@ async function ensureBranch() {
   const c = (await commit.json()) as { sha: string };
   await gh(`/repos/${REPO}/git/refs`, 'POST', { ref: `refs/heads/${BRANCH}`, sha: c.sha });
 }
+
+/** Today's post, if one is already queued or saved as a draft. A dropped post doesn't count, so a run by hand can retry. */
+export function alreadyPosted(state: TeamState, day: string): PostRecord | null {
+  return state.posts.find(p => p.date === day && (p.status === 'scheduled' || p.status === 'draft')) ?? null;
+}

@@ -129,3 +129,15 @@ test('blog posts link to the game as /play', async () => {
   assert.equal(gameLinks('[blog](/blog/a) and [home](https://www.nodtwice.com/)'), '[blog](/blog/a) and [home](https://www.nodtwice.com/)');
   assert.equal(gameLinks('[start](/play)'), '[start](/play)');
 });
+
+test('a second run on the same day makes no second post', async () => {
+  const { alreadyPosted } = await import('../lib/state.ts');
+  const s = emptyState();
+  const post = (date: string, status: string) => ({ code: 'R1230', date, format: 'game-card', hook: 'x', buffer: {}, dueAt: null, status, score: 7 }) as never;
+  assert.equal(alreadyPosted(s, '2026-12-28'), null);
+  s.posts.push(post('2026-12-28', 'dropped'));
+  assert.equal(alreadyPosted(s, '2026-12-28'), null, 'a dropped post can be retried');
+  s.posts.push(post('2026-12-28', 'scheduled'));
+  assert.equal(alreadyPosted(s, '2026-12-28')?.status, 'scheduled');
+  assert.equal(alreadyPosted(s, '2026-12-29'), null);
+});
