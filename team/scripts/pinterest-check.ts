@@ -9,7 +9,7 @@ const acct = await graphql<{ account: { organizations: { id: string; name?: stri
 if (!acct.ok) { note(`account: ${acct.error}`); process.exit(0); }
 const orgs = acct.data.account?.organizations ?? [];
 note(`organizations: ${orgs.map(o => `${o.name} (${o.id})`).join(' | ')}`);
-const extra = fields.ok ? ['isDisconnected', 'isLocked', 'type', 'displayName', 'serviceId'].filter(f => fields.data.__type?.fields.some(x => x.name === f)) : [];
+const extra = fields.ok ? ['isDisconnected', 'isLocked', 'type', 'serviceId', 'scopes', 'updatedAt', 'externalLink'].filter(f => fields.data.__type?.fields.some(x => x.name === f)) : [];
 for (const o of orgs) {
   const ch = await graphql<{ channels: Record<string, unknown>[] }>(
     `query C($input: ChannelsInput!) { channels(input: $input) { id name service ${extra.join(' ')} metadata { __typename ... on PinterestMetadata { boards { serviceId name } } } } }`,
