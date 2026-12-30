@@ -104,6 +104,19 @@
    "dueAt": "2026-12-31T02:00:00.000Z",
    "status": "stopped",
    "score": 7
+  },
+  {
+   "code": "R0101",
+   "date": "2026-12-30",
+   "format": "closer-series",
+   "hook": "Which of my flirty moves secretly works on you? (Part 1)",
+   "buffer": {
+    "instagram": "6b348847ee76f8b08e4bfc62",
+    "pinterest": "6b348848f825697b2295b0f8"
+   },
+   "dueAt": "2027-01-01T02:00:00.000Z",
+   "status": "scheduled",
+   "score": 7
   }
  ],
  "recentLines": [
@@ -294,12 +307,41 @@
   {
    "date": "2026-12-29",
    "text": "Who's more likely to lean in for a kiss before this video ends?"
+  },
+  {
+   "date": "2026-12-30",
+   "text": "Which of my flirty moves secretly works on you? (Part 1)"
+  },
+  {
+   "date": "2026-12-30",
+   "text": "Now do your best impression of it. I'll try to keep a straight face."
+  },
+  {
+   "date": "2026-12-30",
+   "text": "When did I know what you needed before you said it?"
+  },
+  {
+   "date": "2026-12-30",
+   "text": "What do I do that makes you smile when I'm not looking?"
+  },
+  {
+   "date": "2026-12-30",
+   "text": "What's new about you lately that I might have missed?"
+  },
+  {
+   "date": "2026-12-30",
+   "text": "It's a great day, a year from now. What are we laughing about?"
+  },
+  {
+   "date": "2026-12-30",
+   "text": "Finish this out loud: \"I knew we were good together when...\""
   }
  ],
  "series": {
   "this-or-that": 3,
   "game-card": 2,
-  "more-likely": 2
+  "more-likely": 2,
+  "closer-series": 1
  },
  "weights": {
   "this-or-that": 1,
@@ -309,5 +351,5 @@
   "game-card": 1
  },
  "seenThreads": [],
- "lastReport": "2026-12-29"
+ "lastReport": "2026-12-30"
 }
