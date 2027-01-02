@@ -130,6 +130,19 @@
    "dueAt": "2027-01-03T02:00:00.000Z",
    "status": "scheduled",
    "score": 7
+  },
+  {
+   "code": "R0104",
+   "date": "2027-01-02",
+   "format": "this-or-that",
+   "hook": "Send this to your partner. 5 answers. No both allowed.",
+   "buffer": {
+    "instagram": "6b38d50b5871fb99d5ef8399",
+    "pinterest": "6b38d50b5871fb99d5ef842c"
+   },
+   "dueAt": "2027-01-04T02:00:00.000Z",
+   "status": "scheduled",
+   "score": 7
   }
  ],
  "recentLines": [
@@ -372,10 +385,34 @@
   {
    "date": "2027-01-01",
    "text": "This is Nod Twice. Two phones, one link. Nothing unlocks until you both say yes. Pass is always one tap."
+  },
+  {
+   "date": "2027-01-02",
+   "text": "Send this to your partner. 5 answers. No both allowed."
+  },
+  {
+   "date": "2027-01-02",
+   "text": "Sunrise with me, or midnight with me?"
+  },
+  {
+   "date": "2027-01-02",
+   "text": "Make me laugh at the worst moment, or make me blush in public?"
+  },
+  {
+   "date": "2027-01-02",
+   "text": "Share one umbrella, or run for it in the rain?"
+  },
+  {
+   "date": "2027-01-02",
+   "text": "Get a compliment you'll replay all week, or a hug that lasts a whole song?"
+  },
+  {
+   "date": "2027-01-02",
+   "text": "Flirt with me like we just met, or like you already know you've won?"
   }
  ],
  "series": {
-  "this-or-that": 3,
+  "this-or-that": 4,
   "game-card": 3,
   "more-likely": 2,
   "closer-series": 1
@@ -388,5 +425,5 @@
   "game-card": 1
  },
  "seenThreads": [],
- "lastReport": "2027-01-01"
+ "lastReport": "2027-01-02"
 }
